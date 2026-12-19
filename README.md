@@ -4,7 +4,6 @@
 
 Write a design brief for an AI coding assistant. Enter a product and an audience, then choose a landing page, pricing section or dashboard. The result includes interaction rules, responsive checks and a suggested visual direction.
 
-![English prompt builder](en.png)
 
 ### Try it in under a minute
 
@@ -18,7 +17,6 @@ The builder uses three local templates, not a hosted model. It does not import p
 
 这是一个可离线使用的中英文建站提示词生成器。下载 [index.html](index.html)，双击打开，切换到「中文」。无需安装，也不用填写 API 密钥。
 
-![中文版操作示例](zh.png)
 
 输入产品名和目标用户，选择页面类型，把生成的提示词复制给 AI 编程工具。比如用「练习簿」和「每周安排课程的音乐老师」试试三种需求：
 
