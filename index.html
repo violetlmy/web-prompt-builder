@@ -1,15 +1,2381 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web prompt builder · VibUI</title>
-<style>
-*{box-sizing:border-box}body{background:#101015;color:#f9f8ff;font:16px/1.5 system-ui,sans-serif;margin:0}main{width:min(1120px,91%);margin:0 auto}nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{padding:26px 0;border-bottom:1px solid #35343d}b{font-size:23px;letter-spacing:-.8px}i{color:#bca2ff;font-style:normal}a{color:#c6b1ff;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(34px,5.3vw,72px);line-height:1.04;letter-spacing:-.044em;margin:44px 0 16px;max-width:900px}p,label,footer{color:#b3b0bf}p{margin:0 0 33px;font-size:18px}article{display:grid;grid-template-columns:4fr 6fr;gap:20px}fieldset,aside{min-width:0;margin:0;padding:26px;border:1px solid #373640;border-radius:20px;background:#1a1a21}aside{background:#242032;border-color:#494058;display:flex;flex-direction:column}label{display:block;font-size:14px}input,select,button,textarea{font:inherit;color:inherit}input,select{width:100%;margin:7px 0 17px;border-radius:9px;border:1px solid #41404a;background:#101015;color:white;padding:11px 12px;font-size:16px}select{margin-bottom:0}button{cursor:pointer;background:#c9b6ff;color:#181527;border:none;border-radius:9px;padding:10px 18px;font-weight:650}nav button{font-size:14px;color:#ddd;background:#292932}button:hover{filter:brightness(1.13)}textarea{display:block;flex:none;field-sizing:content;background:transparent;border:none;resize:vertical;color:#f1eefc;line-height:1.65;width:100%;margin-top:15px;min-height:315px}strong{font-size:14px;letter-spacing:.08em}footer{margin:25px 0 48px;font-size:14px;flex-wrap:wrap}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #cea4ff;outline-offset:3px}@media(max-width:780px){article{grid-template-columns:1fr}aside,fieldset{padding:17px}textarea{min-height:360px}h1{margin-top:30px}nav{padding:18px 0}}
-</style>
-<main><nav><b><i>◈</i> VibUI</b><button id="language">中文</button></nav><h1 id="title"></h1><p id="intro"></p><article><fieldset><label><span id="l1"></span><input id="product" maxlength="120" value="Fieldnote"></label><label><span id="l2"></span><input id="audience" maxlength="160"></label><label><span id="l3"></span><select id="kind"></select></label></fieldset><aside><section><strong id="label"></strong><button id="copy"></button></section><textarea id="output" readonly aria-label="Prompt / 提示词"></textarea></aside></article><footer><span id="notice"></span></footer></main>
-<script>
-const el=id=>document.getElementById(id),out=el('output');let zh=location.hash==='#zh';const t=(a,b)=>zh?b:a;
-const cases=[['Landing page','产品落地页','Lead with the user’s problem. Pair one concrete headline with a miniature, working example of the product. Make “Try an example” populate the demo with sample data. End with three practical FAQs.','首屏点出用户最想解决的问题，配一个可以实际操作的产品缩略示例。点击「试用示例」填入样例数据，让用户看到操作结果。末尾用三个常见问题解释使用门槛。'],['Pricing section','定价区块','Build only the pricing section. Use two fictional plans, clearly marked as demo data. Show the difference in one sentence. A monthly / yearly toggle must update both the per-month price and the total due. Do not collect payment.','只做定价区块。用两档明确标为演示数据的套餐，一句话讲清差别。切换月付和年付时，同时更新折算月价和本次应付总额。不接入支付。'],['Dashboard','数据看板','Start with a decision the user needs to make. Show one key metric and a filterable list of sample records. Selecting a record opens a detail panel. Include a reset action and a useful empty state.','围绕用户要做的一个决定，展示一个关键数字和可筛选的示例记录。选中记录打开详情面板。提供重置操作，并为空结果设计可执行的下一步。']];
-const audience=()=>t('small teams collecting user feedback','收集用户反馈的小团队');
-function refresh(){const c=cases[el('kind').selectedIndex],name=el('product').value.trim()||'Fieldnote',who=el('audience').value.trim()||audience();out.value=t(`Build a responsive ${c[0].toLowerCase()} for ${name}, made for ${who}.`, `为「${name}」制作响应式${c[1]}，服务对象是${who}。`)+ '\n\n'+c[zh?3:2]+'\n\n'+t('Use an ivory canvas, near-black text and one cobalt accent. Keep keyboard focus visible. Test at 360 and 1280 px. No invented testimonials or customer counts. Return one self-contained HTML file.','使用象牙白背景、近黑文字和一处钴蓝强调色。保留键盘焦点，检查 360 和 1280 像素的布局。不编造评价或用户数。输出一个可独立运行的 HTML 文件。');el('copy').textContent=t('Copy prompt','复制提示词')}
-function render(){const k=el('kind'),i=Math.max(0,k.selectedIndex);document.documentElement.lang=t('en','zh-CN');for(const [id,a,b] of [['language','中文','English'],['title','Describe your product.','你的网站，做给谁用？'],['intro','Turn a product name and an audience into a design brief for your AI coding tool.','填写产品和目标用户，生成一段可以直接交给 AI 编程工具的设计需求。'],['l1','Product','产品名称'],['l2','Who is it for?','目标用户'],['l3','What are you building?','页面类型'],['notice','Works offline. Your inputs stay on this device.','可离线使用，输入内容仅在本机处理。'],['label','YOUR BRIEF','设计提示词']])el(id).textContent=t(a,b);k.replaceChildren(...cases.map(c=>new Option(t(c[0],c[1]))));k.selectedIndex=i;refresh()}
-el('language').onclick=()=>{const def=el('audience').value===audience();zh=!zh;if(def)el('audience').value=audience();render()};el('audience').value=audience();document.querySelector('fieldset').oninput=refresh;el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.value);el('copy').textContent=t('Copied ✓','已复制 ✓')}catch{out.focus();out.select();el('copy').textContent=t('Ctrl/⌘ + C','按 Ctrl/⌘ + C')}};render();
-</script></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VibUI · Web Prompt Builder for Cursor, v0, Lovable &amp; Bolt</title>
+  <meta name="description" content="Zero-dependency AI website prompt builder and .cursorrules generator for Cursor, v0, Lovable, Bolt.new, and Claude. 10 high-craft templates, 4 visual presets, EN/ZH.">
+  <meta name="color-scheme" content="dark">
+  <style>
+    @layer base, tokens, layout, components;
 
+    @layer tokens {
+      :root {
+        color-scheme: dark;
+        --canvas: #0A0A0C;
+        --surface-1: #131316;
+        --surface-2: #1A1A20;
+        --surface-code: #0D0D11;
+        --border: #24242C;
+        --border-strong: #363643;
+        --border-input: #343440;
+        --ink: #F4F4F6;
+        --ink-secondary: #A7A7B5;
+        --ink-muted: #8A8A9A;
+        --accent: #10B981;
+        --accent-ink: #04130D;
+        --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface-1));
+        --accent-border: color-mix(in oklab, var(--accent) 46%, var(--border));
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+    }
+
+    @layer base {
+      html {
+        box-sizing: border-box;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        scrollbar-color: #3A3A47 var(--canvas);
+      }
+
+      body, main, header, footer, section, aside, article, div, nav, fieldset, legend,
+      input, select, textarea, button, label, p, h1, h2, h3, ul, li, span, a {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100svh;
+        background:
+          radial-gradient(60% 42% at 82% -6%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
+          radial-gradient(45% 32% at 8% 0%, rgba(255, 255, 255, 0.035), transparent 68%),
+          var(--canvas);
+        overflow-x: clip;
+      }
+
+      ::selection {
+        background: color-mix(in oklab, var(--accent) 36%, transparent);
+        color: var(--ink);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--accent);
+      }
+
+      :where(a:any-link, button, input, select, textarea, [tabindex="-1"]):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .visually-hidden:where(:not(:focus-within, :active)) {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+        margin: -1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      .skip-link:focus-visible {
+        position: fixed;
+        inset-block-start: 12px;
+        inset-inline-start: 12px;
+        z-index: 100;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        body *, body *::before, body *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --border: CanvasText;
+          --border-strong: CanvasText;
+          --border-input: CanvasText;
+          --accent: Highlight;
+        }
+        .swatch-dot, .mini-palette span {
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    @layer layout {
+      .shell {
+        width: min(1240px, 100% - 32px);
+        margin-inline: auto;
+      }
+
+      .site-header {
+        border-block-end: 1px solid var(--border);
+        background: color-mix(in oklab, var(--canvas) 82%, transparent);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-block-size: 64px;
+        padding-block: 10px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+        align-items: end;
+        gap: 24px 36px;
+        padding-block: 42px 28px;
+      }
+
+      .workbench {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        align-items: start;
+        gap: 22px;
+        padding-block-end: 36px;
+      }
+
+      .config-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-inline-size: 0;
+      }
+
+      .preview-panel {
+        position: sticky;
+        inset-block-start: 82px;
+        min-inline-size: 0;
+      }
+
+      .repo-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-block-end: 36px;
+      }
+
+      .site-footer {
+        border-block-start: 1px solid var(--border);
+        padding-block: 24px 44px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px 28px;
+        color: var(--ink-secondary);
+        font-size: 0.875rem;
+      }
+
+      @media (max-width: 980px) {
+        .hero,
+        .workbench {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .preview-panel {
+          position: static;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .shell {
+          width: min(1240px, 100% - 24px);
+        }
+        .hero {
+          padding-block: 28px 20px;
+        }
+        .repo-strip {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    }
+
+    @layer components {
+      /* Header */
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-inline-size: 0;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        inline-size: 28px;
+        block-size: 28px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-size: 0.95rem;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .brand-tag {
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+        padding-inline-start: 10px;
+        border-inline-start: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 36px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        color: var(--ink-secondary);
+        font-size: 0.875rem;
+        transition: color 150ms var(--ease), background 150ms var(--ease);
+      }
+
+      .nav-link:hover {
+        color: var(--ink);
+        background: var(--surface-1);
+      }
+
+      .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 36px;
+        min-inline-size: 68px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-1);
+        color: var(--ink);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 150ms var(--ease), background 150ms var(--ease);
+      }
+
+      .lang-btn:hover {
+        border-color: var(--accent-border);
+        background: var(--surface-2);
+      }
+
+      /* Hero */
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+        color: var(--ink-secondary);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        margin-block-end: 14px;
+      }
+
+      .eyebrow-dot {
+        inline-size: 6px;
+        block-size: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(1.85rem, 3.8vw, 3.05rem);
+        font-weight: 500;
+        line-height: 1.09;
+        letter-spacing: -0.032em;
+        color: var(--ink);
+        max-inline-size: 18ch;
+      }
+
+      .hero-sub {
+        margin: 0;
+        color: var(--ink-secondary);
+        font-size: 1rem;
+        line-height: 1.55;
+        max-inline-size: 56ch;
+      }
+
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+      }
+
+      .metric-cell {
+        min-inline-size: 0;
+        padding-inline: 6px;
+      }
+
+      .metric-cell:not(:first-child) {
+        border-inline-start: 1px solid var(--border);
+        padding-inline-start: 12px;
+      }
+
+      .metric-value {
+        display: block;
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .metric-label {
+        display: block;
+        margin-block-start: 2px;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      /* Surface Cards */
+      .card {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-block-end: 14px;
+        flex-wrap: wrap;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .card-step {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--accent);
+        margin-inline-end: 8px;
+      }
+
+      .card-hint {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--ink-muted);
+      }
+
+      /* Category Tabs */
+      .cat-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-block-end: 14px;
+      }
+
+      .cat-btn {
+        min-block-size: 32px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+      }
+
+      .cat-btn:hover:not([aria-pressed="true"]) {
+        color: var(--ink);
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+      }
+
+      .cat-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        color: var(--ink);
+      }
+
+      /* Fieldset reset */
+      .radio-fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-inline-size: 0;
+      }
+
+      /* Template Grid */
+      .template-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .template-option {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 13px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        cursor: pointer;
+        transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      }
+
+      .template-option:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+      }
+
+      .template-option:has(:checked) {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+      }
+
+      .template-option:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .template-option[hidden] {
+        display: none;
+      }
+
+      .tpl-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .tpl-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+
+      .tpl-cat {
+        font-size: 0.6875rem;
+        font-family: var(--font-mono);
+        color: var(--ink-muted);
+        padding: 2px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .tpl-desc {
+        font-size: 0.78rem;
+        line-height: 1.4;
+        color: var(--ink-secondary);
+      }
+
+      /* Tool Selector */
+      .tool-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tool-pill {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-block-size: 38px;
+        padding: 6px 13px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-input);
+        background: var(--canvas);
+        color: var(--ink-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+      }
+
+      .tool-pill:hover {
+        color: var(--ink);
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+      }
+
+      .tool-pill:has(:checked) {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--ink);
+      }
+
+      .tool-pill:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .tool-note {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        font-size: 0.8125rem;
+        color: var(--ink-secondary);
+        line-height: 1.45;
+      }
+
+      /* Style Presets */
+      .preset-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .preset-option {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 12px 13px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        cursor: pointer;
+        transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      }
+
+      .preset-option:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+      }
+
+      .preset-option:has(:checked) {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+      }
+
+      .preset-option:has(:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .preset-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .preset-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .mini-palette {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .mini-palette span {
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+
+      .preset-desc {
+        font-size: 0.78rem;
+        color: var(--ink-secondary);
+        line-height: 1.38;
+      }
+
+      /* Form Inputs */
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-inline-size: 0;
+      }
+
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      .field label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      .text-input {
+        width: 100%;
+        min-block-size: 40px;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-input);
+        background: var(--canvas);
+        color: var(--ink);
+        font-size: 0.9375rem;
+        transition: border-color 140ms var(--ease);
+      }
+
+      .text-input::placeholder {
+        color: var(--ink-muted);
+      }
+
+      .text-input:hover {
+        border-color: var(--border-strong);
+      }
+
+      .accent-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .color-picker-wrap {
+        position: relative;
+        inline-size: 40px;
+        block-size: 40px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-input);
+        overflow: hidden;
+        flex-shrink: 0;
+        background: var(--accent);
+      }
+
+      .color-picker-wrap input[type="color"] {
+        position: absolute;
+        inset: -6px;
+        inline-size: 56px;
+        block-size: 56px;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        background: transparent;
+      }
+
+      .hex-input {
+        inline-size: 120px;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+      }
+
+      .swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .swatch-btn {
+        display: grid;
+        place-items: center;
+        inline-size: 28px;
+        block-size: 28px;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--canvas);
+        cursor: pointer;
+        transition: transform 140ms var(--ease), border-color 140ms var(--ease);
+      }
+
+      .swatch-btn:hover {
+        transform: scale(1.08);
+        border-color: var(--ink);
+      }
+
+      .swatch-dot {
+        inline-size: 16px;
+        block-size: 16px;
+        border-radius: 999px;
+      }
+
+      /* Preview Panel */
+      .preview-card {
+        background: var(--surface-1);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .preview-top {
+        padding: 16px 18px;
+        border-block-end: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .preview-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .preview-heading {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .meta-pill {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-secondary);
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .action-bar {
+        padding: 12px 18px;
+        border-block-end: 1px solid var(--border);
+        background: color-mix(in oklab, var(--surface-2) 60%, var(--surface-1));
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-block-size: 38px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: filter 140ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.08);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-block-size: 38px;
+        padding: 0 13px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--canvas);
+        color: var(--ink);
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent-border);
+        background: var(--surface-2);
+      }
+
+      .btn-ghost {
+        margin-inline-start: auto;
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 36px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: color 140ms var(--ease), background 140ms var(--ease);
+      }
+
+      .btn-ghost:hover {
+        color: var(--ink);
+        background: var(--surface-2);
+      }
+
+      .prompt-textarea {
+        display: block;
+        width: 100%;
+        min-block-size: 460px;
+        max-block-size: 70vh;
+        padding: 18px;
+        border: 0;
+        resize: vertical;
+        background: var(--surface-code);
+        color: #E8E8EF;
+        font-family: var(--font-mono);
+        font-size: 0.825rem;
+        line-height: 1.65;
+        tab-size: 2;
+      }
+
+      .guardrails-bar {
+        padding: 12px 18px;
+        border-block-start: 1px solid var(--border);
+        background: var(--surface-1);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .guard-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.75rem;
+        color: var(--ink-secondary);
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: var(--canvas);
+        border: 1px solid var(--border);
+      }
+
+      .guard-tag::before {
+        content: "";
+        inline-size: 5px;
+        block-size: 5px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      /* Repo extras strip */
+      .repo-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 18px 20px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+      }
+
+      .repo-card h2 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      .repo-card p {
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        line-height: 1.5;
+      }
+
+      .code-inline {
+        font-family: var(--font-mono);
+        font-size: 0.8em;
+        padding: 1px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--canvas);
+        color: var(--ink);
+      }
+
+      /* Footer */
+      .footer-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-inline-size: 62ch;
+      }
+
+      .footer-muted {
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface-1);
+        color: var(--ink);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        transition: border-color 140ms var(--ease), background 140ms var(--ease);
+      }
+
+      .footer-link:hover {
+        border-color: var(--accent-border);
+        background: var(--surface-2);
+      }
+
+      .footer-link-accent {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+      }
+
+      @media (max-width: 600px) {
+        .brand-tag {
+          display: none;
+        }
+        .template-grid,
+        .preset-grid,
+        .fields-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .card {
+          padding: 16px;
+        }
+        .prompt-textarea {
+          min-block-size: 360px;
+        }
+        .btn-ghost {
+          margin-inline-start: 0;
+        }
+      }
+
+      @media (pointer: coarse) {
+        .cat-btn, .tool-pill, .btn-primary, .btn-secondary, .lang-btn, .footer-link {
+          min-block-size: 42px;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden" id="skip-link">Skip to prompt builder</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span class="brand-name">VibUI</span>
+        <span class="brand-tag" id="brand-tag">Web Prompt Builder</span>
+      </div>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link" id="nav-free" href="https://vibui.dev/free?utm_source=github&utm_medium=web_prompt_builder&utm_campaign=live_demo" target="_blank" rel="noopener noreferrer">Free Samples</a>
+        <a class="nav-link" id="nav-github" href="https://github.com/violetlmy/web-prompt-builder" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" class="lang-btn" id="lang-toggle" aria-label="Switch language">中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span id="eyebrow-text">Zero-dependency · Offline-ready · Open Source</span>
+        </div>
+        <h1 id="hero-title">Craft high-signal UI prompts that skip generic AI markup.</h1>
+        <p class="hero-sub" id="hero-sub">Pick a page pattern, target AI builder, and design system preset. Copy a production-ready brief or download a tailored .cursorrules file in one click.</p>
+      </div>
+      <div class="hero-metrics" aria-label="Builder capabilities">
+        <div class="metric-cell">
+          <span class="metric-value">10</span>
+          <span class="metric-label" id="stat-templates">Templates</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-value">5</span>
+          <span class="metric-label" id="stat-tools">AI Builders</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-value">4</span>
+          <span class="metric-label" id="stat-presets">Style Presets</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <div class="config-stack">
+        <!-- Step 1: Templates -->
+        <section class="card" aria-labelledby="step1-title">
+          <div class="card-head">
+            <h2 class="card-title" id="step1-title"><span class="card-step">01</span><span id="step1-label">Choose a Template</span></h2>
+            <p class="card-hint" id="step1-hint">Full pages, sections &amp; visual craft</p>
+          </div>
+          <div class="cat-bar" id="category-bar" role="group" aria-label="Filter templates by category"></div>
+          <fieldset class="radio-fieldset">
+            <legend class="visually-hidden" id="legend-templates">Template selection</legend>
+            <div class="template-grid" id="template-grid"></div>
+          </fieldset>
+        </section>
+
+        <!-- Step 2: Target AI Tool -->
+        <section class="card" aria-labelledby="step2-title">
+          <div class="card-head">
+            <h2 class="card-title" id="step2-title"><span class="card-step">02</span><span id="step2-label">Target AI Builder</span></h2>
+            <p class="card-hint" id="step2-hint">Adapts architecture &amp; output guardrails</p>
+          </div>
+          <fieldset class="radio-fieldset">
+            <legend class="visually-hidden" id="legend-tools">Target AI tool</legend>
+            <div class="tool-grid" id="tool-grid"></div>
+          </fieldset>
+          <p class="tool-note" id="tool-note"></p>
+        </section>
+
+        <!-- Step 3: Visual Style Preset -->
+        <section class="card" aria-labelledby="step3-title">
+          <div class="card-head">
+            <h2 class="card-title" id="step3-title"><span class="card-step">03</span><span id="step3-label">Visual Style Preset</span></h2>
+            <p class="card-hint" id="step3-hint">Locks palette, surface &amp; typography tokens</p>
+          </div>
+          <fieldset class="radio-fieldset">
+            <legend class="visually-hidden" id="legend-presets">Visual style preset</legend>
+            <div class="preset-grid" id="preset-grid"></div>
+          </fieldset>
+        </section>
+
+        <!-- Step 4: Project Customization -->
+        <section class="card" aria-labelledby="step4-title">
+          <div class="card-head">
+            <h2 class="card-title" id="step4-title"><span class="card-step">04</span><span id="step4-label">Project Details</span></h2>
+            <p class="card-hint" id="step4-hint">Updates prompt &amp; .cursorrules live</p>
+          </div>
+          <div class="fields-grid">
+            <div class="field">
+              <label for="input-product" id="lbl-product">Product Name</label>
+              <input id="input-product" class="text-input" type="text" maxlength="80" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-audience" id="lbl-audience">Target Audience</label>
+              <input id="input-audience" class="text-input" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field field-full">
+              <label for="input-value" id="lbl-value">1-Sentence Value Prop / Core Feature</label>
+              <input id="input-value" class="text-input" type="text" maxlength="200" autocomplete="off">
+            </div>
+            <div class="field field-full">
+              <label for="input-hex" id="lbl-accent">Accent Color (Hex)</label>
+              <div class="accent-row">
+                <div class="color-picker-wrap" id="picker-wrap">
+                  <input id="input-color" type="color" value="#10B981" aria-label="Accent color picker">
+                </div>
+                <input id="input-hex" class="text-input hex-input" type="text" value="#10B981" maxlength="7" spellcheck="false" autocomplete="off">
+                <div class="swatches" id="swatch-list" role="group" aria-label="Quick accent swatches"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Prompt Output -->
+      <aside class="preview-panel" aria-labelledby="preview-heading">
+        <div class="preview-card">
+          <div class="preview-top">
+            <div class="preview-title-group">
+              <h2 class="preview-heading" id="preview-heading">GENERATED PROMPT</h2>
+              <span class="meta-pill" id="meta-tool">Cursor</span>
+              <span class="meta-pill" id="meta-preset">Linear Dark Minimal</span>
+            </div>
+            <span class="meta-pill" id="meta-count">0 chars</span>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" id="btn-copy">Copy Prompt</button>
+            <button type="button" class="btn-secondary" id="btn-download">Download .cursorrules</button>
+            <button type="button" class="btn-ghost" id="btn-reset">Reset</button>
+          </div>
+
+          <textarea id="prompt-output" class="prompt-textarea" readonly aria-label="Generated prompt output"></textarea>
+
+          <div class="guardrails-bar" id="guardrails-bar" aria-label="Active prompt constraints"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="repo-strip" aria-label="Included repository artifacts">
+      <article class="repo-card">
+        <h2 id="extra1-title">Cursor Design Rules Included</h2>
+        <p id="extra1-body">Drop <span class="code-inline">.cursorrules</span> or <span class="code-inline">.cursor/rules/vibui-design-system.mdc</span> into any repo to enforce design tokens, typography tracking, anti-slop rules, and 360px QA automatically.</p>
+      </article>
+      <article class="repo-card">
+        <h2 id="extra2-title">Standard Agent Skill Included</h2>
+        <p id="extra2-body">Install <span class="code-inline">skills/vibui-web-design/SKILL.md</span> in Claude Code, Cursor, or Agent Skills hosts for repeatable art-direction workflows across web UI tasks.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <div class="footer-block">
+      <div id="footer-privacy">100% client-side &amp; offline-ready. Your inputs never leave this device.</div>
+      <div class="footer-muted" id="footer-vibui">Built by VibUI — 5,100+ curated web design prompts. One-time payment ($9.99 / 90 days · $19.99 / 365 days · $39.99 lifetime · No auto-renewal).</div>
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" id="footer-free" href="https://vibui.dev/free?utm_source=github&utm_medium=web_prompt_builder&utm_campaign=live_demo" target="_blank" rel="noopener noreferrer">Browse Free Samples</a>
+      <a class="footer-link footer-link-accent" id="footer-library" href="https://vibui.dev/membership?utm_source=github&utm_medium=web_prompt_builder&utm_campaign=live_demo" target="_blank" rel="noopener noreferrer">Explore 5,100+ Prompts</a>
+    </div>
+  </footer>
+
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const CATEGORIES = [
+        { id: 'all', en: 'All (10)', zh: '全部 (10)' },
+        { id: 'pages', en: 'Full Pages', zh: '完整页面' },
+        { id: 'sections', en: 'Sections', zh: '核心区块' },
+        { id: 'visuals', en: 'Visuals', zh: '视觉组件' }
+      ];
+
+      const TEMPLATES = [
+        {
+          id: 'saas-landing',
+          cat: 'pages',
+          en: {
+            name: 'SaaS Landing Page',
+            short: 'Asymmetric hero, interactive product preview, workflow breakdown, FAQ',
+            goal: 'Build a conversion-focused SaaS landing page for {product}, designed for {audience}.',
+            structure: [
+              '1. Sticky minimal header (brand mark, 3–4 anchor links, single primary CTA).',
+              '2. Asymmetric Hero: concise problem-led headline (max 9 words), 1-sentence value prop ("{value}"), primary + secondary CTA, paired with a real interactive product mockup on the right (clickable tabs or sample input state, not a static grey box).',
+              '3. Problem -> Workflow strip: 3 concrete steps with crisp UI mini-frames showing real state transitions.',
+              '4. Deep-dive Feature Split: alternating 2-column editorial blocks highlighting real controls and keyboard shortcuts.',
+              '5. Practical FAQ (3–4 expandable native <details> items) + focused closing CTA band.'
+            ],
+            interactions: 'Include a working "Try sample data" toggle inside the hero product preview that updates visible metrics/items immediately.'
+          },
+          zh: {
+            name: 'SaaS 产品落地页',
+            short: '非对称首屏、可交互产品缩略预览、流程拆解与 FAQ',
+            goal: '为「{product}」构建一个高转化 SaaS 落地页，面向{audience}。',
+            structure: [
+              '1. 极简吸顶导航栏（品牌标识、3–4 个锚点链接、单个主按钮）。',
+              '2. 非对称首屏：直击痛点的精炼标题（控制在 14 字内）、一句话价值主张（“{value}”）、主/次按钮，右侧放一个真实可交互的产品缩略界面（可切换标签或演示状态，禁止静态灰色占位框）。',
+              '3. 工作流拆解区：3 个清晰步骤，每步配真实状态变化的微界面示意。',
+              '4. 核心能力交替分栏：突出真实控件、数据结果与快捷操作。',
+              '5. 实用 FAQ（3–4 个原生 <details> 折叠项）与收尾转化区。'
+            ],
+            interactions: '首屏产品预览内提供可点击的「载入示例数据」开关，点击后即时更新可见数据与状态。'
+          }
+        },
+        {
+          id: 'ai-launch',
+          cat: 'pages',
+          en: {
+            name: 'AI Tool Launch Page',
+            short: 'Live prompt/input sandbox hero, capability matrix, latency/spec strip',
+            goal: 'Build a sharp AI product launch page for {product}, built for {audience}.',
+            structure: [
+              '1. Minimal header with release version pill (e.g. v2.0), docs link, and primary launch CTA.',
+              '2. Interactive Sandbox Hero: left-aligned display headline + value prop ("{value}"); below or beside it, an interactive live prompt/input playground with 3 clickable preset scenarios that visibly stream or swap structured output.',
+              '3. Asymmetric Capability Breakdown: split header + 4 crisp capability tiles (input, reasoning/transform, export, guardrails) with monospace metadata tags.',
+              '4. Before vs. After Comparison Panel: interactive toggle comparing raw input vs. {product} structured output.',
+              '5. Clean Launch CTA + transparent limitations/privacy note.'
+            ],
+            interactions: 'Preset chips in the hero sandbox must populate realistic sample inputs and trigger a clean simulated output transition (respecting prefers-reduced-motion).'
+          },
+          zh: {
+            name: 'AI 工具发布页',
+            short: '首屏交互式输入沙盒、能力矩阵与前后对比切换',
+            goal: '为 AI 产品「{product}」制作高辨识度的发布页，目标用户是{audience}。',
+            structure: [
+              '1. 极简顶栏，含版本号胶囊标签、文档入口与主行动按钮。',
+              '2. 交互式沙盒首屏：左对齐大标题与一句话卖点（“{value}”），搭配可操作的演示沙盒，提供 3 个预设场景按钮，点击后可见结构化结果切换。',
+              '3. 非对称能力拆解：分栏标题 + 4 个高信息密度能力卡片（输入、处理、导出、安全边界），配等宽字体技术标签。',
+              '4. 处理前后对比面板：可切换查看原始杂乱输入与「{product}」输出结果的差异。',
+              '5. 克制的底部行动号召与隐私/数据边界说明。'
+            ],
+            interactions: '首屏预设芯片点击后需立即填充真实样例并呈现平滑输出切换（遵循 prefers-reduced-motion）。'
+          }
+        },
+        {
+          id: 'editorial-hero',
+          cat: 'sections',
+          en: {
+            name: 'Editorial Hero Section',
+            short: 'High-craft typographic hierarchy, split composition & visual anchor',
+            goal: 'Build a standalone editorial hero section for {product}, targeting {audience}.',
+            structure: [
+              '1. Compact top bar (brand wordmark left, 2–3 utility links right).',
+              '2. 12-column asymmetric split layout: 7 columns for refined display headline, "{value}" lead paragraph, and crisp CTA pair; 5 columns for a framed product artifact or live spec card.',
+              '3. Subtle bottom proof strip using factual product specs (e.g. response time, format support, offline/privacy stance) — zero fabricated customer logos or fake user counts.'
+            ],
+            interactions: 'Include one subtle interactive element inside the framed visual anchor (e.g. tab switch or view mode toggle) so the hero feels alive without gimmickry.'
+          },
+          zh: {
+            name: '杂志感首屏区块',
+            short: '精致排版层级、12 栏非对称构图与产品视觉锚点',
+            goal: '为「{product}」设计一个独立的杂志感首屏区块，面向{audience}。',
+            structure: [
+              '1. 轻量化顶栏（左侧品牌字标，右侧 2–3 个实用链接）。',
+              '2. 12 栏非对称分栏：7 栏放置克制的大标题、价值说明（“{value}”）与主次按钮；5 栏放置装裱感产品界面卡片或实时规格卡。',
+              '3. 底部克制的信息条，仅展示真实产品规格（如响应速度、格式支持、隐私特性），严禁伪造客户 Logo 墙或虚构用户数。'
+            ],
+            interactions: '右侧视觉锚点内置一个轻交互（如视图切换或参数微调），让首屏有真实生命力而非花哨动效。'
+          }
+        },
+        {
+          id: 'bento-grid',
+          cat: 'sections',
+          en: {
+            name: 'Bento Feature Grid',
+            short: 'Uneven 6-cell editorial grid with miniature live UI diagrams',
+            goal: 'Build a Bento feature showcase section for {product}, tailored to {audience}.',
+            structure: [
+              '1. Asymmetric section header: left-aligned headline (max 7 words) + right-aligned concise summary referencing "{value}".',
+              '2. 12-column responsive Bento grid (6 cells with varied spans: e.g. 7+5 top row, 4+4+4 or 5+7 middle, full/split bottom) collapsing cleanly to 1 column on 360px mobile.',
+              '3. Each cell features a concrete miniature UI diagram (keyboard shortcut pills, diff preview, live filter chip, status timeline, or clean CSS/SVG chart) rather than generic icon + paragraph clones.'
+            ],
+            interactions: 'Make at least two Bento cards genuinely interactive (e.g., clickable filter pill or live state toggle) with clear hover/focus borders.'
+          },
+          zh: {
+            name: 'Bento 功能网格',
+            short: '错落比例的 6 宫格展示区，内嵌微缩真实 UI 图示',
+            goal: '为「{product}」构建 Bento 风格核心功能网格区块，面向{audience}。',
+            structure: [
+              '1. 非对称区块标题：左侧精炼大标题，右侧简洁说明，紧扣「{value}」。',
+              '2. 12 栏响应式 Bento 网格（6 个错落跨度卡片，如首行 7+5、次行 4+4+4 或 5+7），在 360px 移动端平滑折叠为单列。',
+              '3. 每个卡片内嵌具体的微缩 UI 图示（快捷键胶囊、Diff 对比、状态时间轴、过滤标签或简洁 SVG 图表），杜绝千篇一律的图标+两行字模板。'
+            ],
+            interactions: '至少两个 Bento 卡片具备真实可点交互（如过滤切换或状态开关），并具有清晰的悬浮与焦点边框。'
+          }
+        },
+        {
+          id: 'pricing-table',
+          cat: 'sections',
+          en: {
+            name: 'Tiered Pricing Table',
+            short: 'Monthly/annual toggle, tabular figures, transparent plan comparison',
+            goal: 'Build a clear, high-trust tiered pricing section for {product}, designed for {audience}.',
+            structure: [
+              '1. Left-aligned section header explaining pricing philosophy ("{value}") paired with a Monthly / Annual billing toggle showing exact annual savings.',
+              '2. 3 transparent tiers (Starter / Pro / Team, clearly labeled as sample demo pricing) with tabular-nums prices, 1-sentence positioning per tier, and one highlighted recommended tier using a crisp accent border (not loud neon glow).',
+              '3. Scannable feature comparison matrix below the cards using semantic <table> with scope attributes and clear check/dash indicators.'
+            ],
+            interactions: 'Toggling Monthly / Annual must immediately recalculate both the monthly equivalent price and total billed amount, with accessible aria-pressed state.'
+          },
+          zh: {
+            name: '阶梯定价区块',
+            short: '月付/年付切换、等宽数字对齐与语义化对比表',
+            goal: '为「{product}」制作高信任感的阶梯定价区块，面向{audience}。',
+            structure: [
+              '1. 左对齐标题说明定价原则（紧扣“{value}”），右侧放置月付 / 年付切换开关，清晰标注年付节省比例。',
+              '2. 3 档透明方案（明确标注为演示示例价），使用等宽数字（tabular-nums）、每档一句话定位，推荐档位仅以克制的强调色边框区分（避免刺眼霓虹发光）。',
+              '3. 卡片下方提供语义化 <table> 功能对比矩阵（带 scope 属性与清晰支持/不支持标识）。'
+            ],
+            interactions: '切换月付 / 年付时必须同步更新折算月价与应付总额，并正确维护 aria-pressed 可访问状态。'
+          }
+        },
+        {
+          id: 'analytics-dashboard',
+          cat: 'pages',
+          en: {
+            name: 'Interactive Analytics Dashboard',
+            short: 'KPI strip, filterable table, inline trend chart & slide-over detail drawer',
+            goal: 'Build a functional analytics dashboard workspace for {product}, helping {audience} make faster decisions.',
+            structure: [
+              '1. Compact sidebar / top navigation with workspace switcher, date-range selector (7d / 30d / 90d), and search input.',
+              '2. Top KPI strip: 4 key decision metrics with tabular numerals and concise delta badges tied to "{value}".',
+              '3. Primary visual panel: crisp SVG/Canvas trend chart + status breakdown bar.',
+              '4. Filterable & sortable records table: clicking any row opens a detail drawer/panel with full context, plus a working "Reset filters" button and helpful empty state when zero rows match.'
+            ],
+            interactions: 'Search, status filters, timeframe selector, and row detail inspection must all work client-side with realistic demo data.'
+          },
+          zh: {
+            name: '交互式数据分析看板',
+            short: 'KPI 指标条、趋势图、可筛选记录表与侧滑详情抽屉',
+            goal: '为「{product}」构建实用的数据分析看板，帮助{audience}快速决策。',
+            structure: [
+              '1. 紧凑侧栏/顶栏，含工作区切换、时间范围切换（7天 / 30天 / 90天）与搜索框。',
+              '2. 顶部 KPI 指标条：4 个核心指标，使用等宽数字与简洁环比变化标签，围绕「{value}」。',
+              '3. 主视觉面板：清晰的 SVG/Canvas 趋势折线图与状态占比条。',
+              '4. 可筛选、可排序的记录表：点击任意行打开详情面板/抽屉；提供一键「重置筛选」与无结果时的可操作空状态。'
+            ],
+            interactions: '搜索过滤、状态筛选、时间周期切换与行详情查看均需在客户端真实可交互。'
+          }
+        },
+        {
+          id: 'portfolio',
+          cat: 'pages',
+          en: {
+            name: 'Developer / Designer Portfolio',
+            short: 'Editorial bio, filterable case studies, craft index & direct contact',
+            goal: 'Build a distinctive developer/designer portfolio for {product}, resonating with {audience}.',
+            structure: [
+              '1. Minimal header (name/monogram, Work / Writing / About anchors, availability pill).',
+              '2. Editorial Opening: sharp 2-line positioning statement ("{value}"), current focus, and direct contact CTA.',
+              '3. Selected Work Grid: asymmetric 2-column project showcase with category filter (All / Product / Systems / Open Source), concise outcome notes, and clean visual previews.',
+              '4. Craft & Stack Index: compact 2-column table of principles, open-source links, and recent notes.'
+            ],
+            interactions: 'Project category filters and expandable case-study preview drawers/cards must work smoothly via keyboard and pointer.'
+          },
+          zh: {
+            name: '开发者 / 设计师作品集',
+            short: '杂志感简介、可筛选案例网格与技术/文章索引',
+            goal: '为「{product}」打造高审美个人作品集网站，打动{audience}。',
+            structure: [
+              '1. 极简导航（姓名标识、作品 / 文章 / 关于锚点与当前可合作状态胶囊）。',
+              '2. 编辑感开篇：两行精准定位宣言（“{value}”）、近期关注方向与直接联系入口。',
+              '3. 精选作品区：非对称两栏案例展示，支持分类筛选（全部 / 产品 / 设计系统 / 开源），配精炼成果说明与高质感预览框。',
+              '4. 实践与文章索引：双栏列表呈现工作原则、开源项目与近期笔记。'
+            ],
+            interactions: '作品分类筛选与案例详情展开需同时支持鼠标和键盘顺畅操作。'
+          }
+        },
+        {
+          id: 'waitlist',
+          cat: 'pages',
+          en: {
+            name: 'Waitlist / Coming Soon Page',
+            short: 'Focused single-screen invite layout, interactive preview & honest roadmap',
+            goal: 'Build a focused waitlist / early-access page for {product}, tailored to {audience}.',
+            structure: [
+              '1. Minimal top bar with brand mark and release quarter badge.',
+              '2. Centered-editorial or split single-screen hero: crisp headline, 1-sentence pitch ("{value}"), accessible email capture form with client-side validation and instant confirmation state (demo only, no backend required).',
+              '3. Compact "What we are building" 3-item milestone strip + live miniature UI teaser frame so visitors understand the product before signing up.'
+            ],
+            interactions: 'Email validation must show clear inline error/success states via aria-live without page reload, and allow resetting the demo state.'
+          },
+          zh: {
+            name: '候补名单 / 即将发布页',
+            short: '聚焦首屏邀请表单、产品微预告与透明路线图',
+            goal: '为「{product}」构建克制而高转化的候补名单/抢先体验页，面向{audience}。',
+            structure: [
+              '1. 极简顶栏，包含品牌标识与预计发布季度标签。',
+              '2. 聚焦型首屏：锐利标题、一句话介绍（“{value}”），配带客户端校验与提交确认反馈的邮箱预约表单（纯前端演示，无需后端）。',
+              '3. 紧凑的三阶段路线图与微缩产品界面预告卡，让访客在留资前一眼看懂产品价值。'
+            ],
+            interactions: '邮箱表单需提供清晰的行内错误提示与成功确认态（配合 aria-live），支持重置演示状态。'
+          }
+        },
+        {
+          id: 'ambient-mesh',
+          cat: 'visuals',
+          en: {
+            name: 'Animated Mesh / Ambient Background',
+            short: 'Pure CSS / lightweight Canvas organic light field, zero video files',
+            goal: 'Build a reusable animated ambient mesh background component for {product}, crafted for {audience}.',
+            structure: [
+              '1. Full-bleed atmospheric backdrop built with pure CSS radial layers + optional lightweight <canvas> shader/gradient drift (zero video files, zero external WebGL bloat).',
+              '2. Crisp foreground demo overlay showcasing "{value}" with guaranteed >= 4.5:1 text contrast over moving light fields.',
+              '3. Floating minimal control bar to toggle motion intensity (Calm / Drift / Static), grain opacity, and accent tint.'
+            ],
+            interactions: 'Must automatically pause animation under prefers-reduced-motion: reduce, and run smoothly at 60fps with minimal GPU/CPU overhead.'
+          },
+          zh: {
+            name: '流体弥散动态背景',
+            short: '纯 CSS / 轻量 Canvas 氛围光场，零视频体积依赖',
+            goal: '为「{product}」制作可复用的流体弥散动态背景组件，服务于{audience}。',
+            structure: [
+              '1. 全幅氛围光场背景，使用纯 CSS 多层径向渐变 + 可选轻量 <canvas> 缓动漂移实现（不使用视频文件，不引入重型 WebGL 库）。',
+              '2. 前景排版示例展示「{value}」，确保动态光场之上正文对比度稳定达到 4.5:1 以上。',
+              '3. 底部悬浮极简控制条，可实时调节动效强度（静谧 / 缓动 / 静止）、微噪点质感与强调色调。'
+            ],
+            interactions: '在 prefers-reduced-motion: reduce 下自动静止，并保持低功耗流畅渲染。'
+          }
+        },
+        {
+          id: 'liquid-glass-card',
+          cat: 'visuals',
+          en: {
+            name: 'Liquid Glass Hero Card',
+            short: 'Translucent specular refraction card with subtle pointer sheen & depth',
+            goal: 'Build a tactile liquid-glass hero card showcase for {product}, designed for {audience}.',
+            structure: [
+              '1. Deep atmospheric dark backdrop with restrained light source behind a focal translucent glass hero card.',
+              '2. Layered frosted surface (backdrop-filter blur, 1px specular top highlight border, subtle inner luminance) framing "{value}", key action buttons, and 3 crisp status chips.',
+              '3. Subtle pointer-tracking edge highlight (with clean CSS fallback and zero jitter) plus a contrast-safe surface mode toggle.'
+            ],
+            interactions: 'Pointer highlight smoothly follows hover coordinates, resets cleanly on leave, and disables automatically under prefers-reduced-motion.'
+          },
+          zh: {
+            name: '液态玻璃主视觉卡片',
+            short: '半透明高光折射玻璃卡、细腻光标扫光与层次纵深',
+            goal: '为「{product}」打造高质感液态玻璃主视觉卡片组件，面向{audience}。',
+            structure: [
+              '1. 深邃氛围背景搭配克制的背后光源，承托居中的半透明磨砂玻璃主卡片。',
+              '2. 多层玻璃材质细节（backdrop-filter 模糊、1px 顶部高光描边、微弱内发光），清晰呈现「{value}」、主次操作按钮与 3 个状态徽标。',
+              '3. 细腻的指针跟随边缘高光（平滑无抖动），附带高对比度降级模式切换。'
+            ],
+            interactions: '鼠标移动时边缘微光平滑跟随，移出后自然复位，并在 prefers-reduced-motion 下自动关闭动态效果。'
+          }
+        }
+      ];
+
+      const TOOLS = [
+        {
+          id: 'cursor',
+          label: 'Cursor',
+          noteEn: 'Adds globals.css CSS variable token law, file-scoped App Router paths (app/page.tsx, components/ui/), and systematic polish pass (focus-visible, 360px, reduced-motion).',
+          noteZh: '注入 globals.css 变量规范、文件作用域指令（app/page.tsx、components/ui/）与系统性收尾自检（focus-visible、360px、减弱动态）。',
+          tagsEn: ['globals.css token law', 'File-scoped paths', '360px & focus-visible QA'],
+          tagsZh: ['globals.css 变量法则', '按文件作用域输出', '360px 与焦点自检']
+        },
+        {
+          id: 'v0',
+          label: 'v0',
+          noteEn: 'Single-pass React + Tailwind art direction with locked typography (weight 500, -0.025em tracking), asymmetric headers, and strict anti-slop guardrails.',
+          noteZh: '适配 v0 单轮成稿：锁定字重 500 与紧凑字距、非对称标题排版及严格防套路约束。',
+          tagsEn: ['Single-pass art direction', 'Weight 500 / -0.025em', 'Zero AI slop'],
+          tagsZh: ['单轮高质量成稿', '字重 500 / -0.025em', '拒绝 AI 模板感']
+        },
+        {
+          id: 'lovable',
+          label: 'Lovable',
+          noteEn: 'Tailored for Lovable React/Vite projects: clean component boundaries, real interactive client state, asymmetric section rhythm, and anti-slop rules.',
+          noteZh: '适配 Lovable 项目结构：清晰组件拆分、真实前端交互状态、非对称节奏与反模板化规则。',
+          tagsEn: ['Single-pass art direction', 'Real interactive state', 'Zero AI slop'],
+          tagsZh: ['单轮高完成度', '真实前端交互态', '拒绝伪造数据']
+        },
+        {
+          id: 'bolt',
+          label: 'Bolt.new',
+          noteEn: 'Optimized for Bolt.new full runnable Vite/React builds: explicit token setup, locked typography hierarchy, zero stubbed handlers, and anti-slop rules.',
+          noteZh: '适配 Bolt.new 可运行工程：明确令牌配置、严格排版层级、零空壳按钮与防套路规则。',
+          tagsEn: ['Runnable zero-stub build', 'Weight 500 / -0.025em', 'Zero AI slop'],
+          tagsZh: ['完整可运行代码', '严格排版层级', '零空壳交互']
+        },
+        {
+          id: 'claude',
+          label: 'Claude / General',
+          noteEn: 'Self-contained, zero-dependency HTML/CSS/JS or framework-agnostic artifact with complete CSS custom properties, semantic landmarks, and responsive QA.',
+          noteZh: '通用高完成度规范：输出可独立运行或框架无关代码，包含完整 CSS 变量、语义化地标与响应式检查。',
+          tagsEn: ['Self-contained output', 'Semantic accessibility', 'Design token law'],
+          tagsZh: ['独立可运行输出', '语义化无障碍', '完整设计令牌']
+        }
+      ];
+
+      const PRESETS = [
+        {
+          id: 'linear-dark',
+          name: 'Linear Dark Minimal',
+          descEn: 'Deep obsidian #0A0A0C, crisp 1px hairlines, restrained precision.',
+          descZh: '深邃黑曜石 #0A0A0C、精致 1px 细线边框与克制工程感。',
+          canvas: '#0A0A0C',
+          surface: '#131316',
+          surfaceAlt: '#1B1B22',
+          ink: '#F4F4F6',
+          muted: '#9898A6',
+          border: '#24242C',
+          defaultAccent: '#10B981',
+          mode: 'dark',
+          fontGuidance: 'Inter / system geometric sans for UI; JetBrains Mono for metadata & code.',
+          fontGuidanceZh: '正文与标题使用现代无衬线字体（Inter / 系统黑体），指标与代码使用等宽字体。'
+        },
+        {
+          id: 'editorial-light',
+          name: 'Editorial Warm Light',
+          descEn: 'Warm paper #FAF8F5, ink-black typography, calm editorial authority.',
+          descZh: '温润暖白纸面 #FAF8F5、墨黑高对比排版与杂志呼吸感。',
+          canvas: '#FAF8F5',
+          surface: '#FFFFFF',
+          surfaceAlt: '#F2EFE9',
+          ink: '#161514',
+          muted: '#5E5A54',
+          border: '#E4DFD6',
+          defaultAccent: '#0F766E',
+          mode: 'light',
+          fontGuidance: 'Crisp editorial sans or refined serif display paired with clean sans body.',
+          fontGuidanceZh: '标题采用精致编辑感衬线或现代无衬线字体，正文清晰易读、留白充裕。'
+        },
+        {
+          id: 'technical-mono',
+          name: 'Technical Mono Dark',
+          descEn: 'Console slate #090B0E, tabular data rhythm, sharp developer craft.',
+          descZh: '冷峻控制台深灰 #090B0E、等宽数据韵律与极客工具气质。',
+          canvas: '#090B0E',
+          surface: '#11151B',
+          surfaceAlt: '#171D26',
+          ink: '#E8EDF2',
+          muted: '#8692A2',
+          border: '#202936',
+          defaultAccent: '#22D3EE',
+          mode: 'dark',
+          fontGuidance: 'Neutral grotesque sans headings + JetBrains Mono / tabular numerals for labels, specs, and metrics.',
+          fontGuidanceZh: '标题使用中性几何无衬线，标签、规格与数字统一使用等宽字体及 tabular-nums。'
+        },
+        {
+          id: 'ambient-glass',
+          name: 'Ambient Glass',
+          descEn: 'Deep nocturnal canvas, translucent frosted surfaces, specular 1px rim.',
+          descZh: '深邃夜色画布、通透磨砂玻璃表面与 1px 高光边缘。',
+          canvas: '#0B0E14',
+          surface: 'rgba(255, 255, 255, 0.06)',
+          surfaceAlt: 'rgba(255, 255, 255, 0.10)',
+          ink: '#F5F7FA',
+          muted: '#A3AEBF',
+          border: 'rgba(255, 255, 255, 0.14)',
+          defaultAccent: '#34D399',
+          mode: 'dark',
+          fontGuidance: 'Clean geometric sans with generous letter-spacing discipline; frosted cards must keep text contrast >= 4.5:1.',
+          fontGuidanceZh: '现代几何无衬线排版；所有半透明玻璃卡片必须保证文字对比度 >= 4.5:1。'
+        }
+      ];
+
+      const SWATCHES = ['#10B981', '#0EA5E9', '#F59E0B', '#F43F5E', '#22D3EE', '#A3E635'];
+
+      const DEFAULTS = {
+        en: {
+          product: 'Fieldnote',
+          audience: 'product teams triaging customer feedback',
+          value: 'Turn raw support threads into prioritized roadmap specs in 30 seconds.'
+        },
+        zh: {
+          product: '语记 Fieldnote',
+          audience: '整理用户反馈的产品团队',
+          value: '30 秒把零散客服与社区反馈提炼成可排期的产品需求规格。'
+        }
+      };
+
+      const UI_COPY = {
+        en: {
+          title: 'VibUI · Web Prompt Builder for Cursor, v0, Lovable & Bolt',
+          skip: 'Skip to prompt builder',
+          brandTag: 'Web Prompt Builder',
+          navFree: 'Free Samples',
+          navGithub: 'GitHub',
+          langBtn: '中文',
+          eyebrow: 'Zero-dependency · Offline-ready · Open Source',
+          heroTitle: 'Craft high-signal UI prompts that skip generic AI markup.',
+          heroSub: 'Pick a page pattern, target AI builder, and design system preset. Copy a production-ready brief or download a tailored .cursorrules file in one click.',
+          statTemplates: 'Templates',
+          statTools: 'AI Builders',
+          statPresets: 'Style Presets',
+          step1Label: 'Choose a Template',
+          step1Hint: 'Full pages, sections & visual craft',
+          step2Label: 'Target AI Builder',
+          step2Hint: 'Adapts architecture & output guardrails',
+          step3Label: 'Visual Style Preset',
+          step3Hint: 'Locks palette, surface & typography tokens',
+          step4Label: 'Project Details',
+          step4Hint: 'Updates prompt & .cursorrules live',
+          lblProduct: 'Product Name',
+          lblAudience: 'Target Audience',
+          lblValue: '1-Sentence Value Prop / Core Feature',
+          lblAccent: 'Accent Color (Hex)',
+          previewHeading: 'GENERATED PROMPT',
+          btnCopy: 'Copy Prompt',
+          btnCopied: 'Copied ✓',
+          btnCopyFallback: 'Press Ctrl/⌘ + C',
+          btnDownload: 'Download .cursorrules',
+          btnDownloaded: 'Downloaded ✓',
+          btnReset: 'Reset',
+          chars: n => `${n.toLocaleString()} chars`,
+          extra1Title: 'Cursor Design Rules Included',
+          extra1Body: 'Drop <span class="code-inline">.cursorrules</span> or <span class="code-inline">.cursor/rules/vibui-design-system.mdc</span> into any repo to enforce design tokens, typography tracking, anti-slop rules, and 360px QA automatically.',
+          extra2Title: 'Standard Agent Skill Included',
+          extra2Body: 'Install <span class="code-inline">skills/vibui-web-design/SKILL.md</span> in Claude Code, Cursor, or Agent Skills hosts for repeatable art-direction workflows across web UI tasks.',
+          footerPrivacy: '100% client-side & offline-ready. Your inputs never leave this device.',
+          footerVibui: 'Built by VibUI — 5,100+ curated web design prompts. One-time payment ($9.99 / 90 days · $19.99 / 365 days · $39.99 lifetime · No auto-renewal).',
+          footerFree: 'Browse Free Samples',
+          footerLibrary: 'Explore 5,100+ Prompts',
+          catLabel: { pages: 'Page', sections: 'Section', visuals: 'Visual' },
+          announcedCopy: 'Prompt copied to clipboard.',
+          announcedDownload: 'Tailored .cursorrules file downloaded.',
+          announcedReset: 'Inputs reset to defaults.'
+        },
+        zh: {
+          title: 'VibUI · 网页设计提示词生成器（Cursor / v0 / Lovable / Bolt）',
+          skip: '跳至提示词生成器',
+          brandTag: '网页设计提示词生成器',
+          navFree: '免费体验',
+          navGithub: 'GitHub',
+          langBtn: 'English',
+          eyebrow: '零依赖 · 离线可用 · 开源项目',
+          heroTitle: '生成高质感建站提示词，告别千篇一律的 AI 模板味。',
+          heroSub: '选择页面类型、目标 AI 工具与视觉预设，实时生成可直接投喂的设计提示词，或一键下载定制版 .cursorrules 规范文件。',
+          statTemplates: '高频模板',
+          statTools: 'AI 工具适配',
+          statPresets: '视觉预设',
+          step1Label: '选择页面 / 组件模板',
+          step1Hint: '覆盖完整页面、核心区块与视觉动效',
+          step2Label: '目标 AI 工具',
+          step2Hint: '动态适配工程结构与生成护栏',
+          step3Label: '视觉风格预设',
+          step3Hint: '锁定色彩表面、边框与排版令牌',
+          step4Label: '自定义产品信息',
+          step4Hint: '实时同步更新提示词与 .cursorrules',
+          lblProduct: '产品名称',
+          lblAudience: '目标用户',
+          lblValue: '一句话价值主张 / 核心功能',
+          lblAccent: '强调色（Hex）',
+          previewHeading: '实时生成提示词',
+          btnCopy: '复制提示词',
+          btnCopied: '已复制 ✓',
+          btnCopyFallback: '请按 Ctrl/⌘ + C',
+          btnDownload: '下载 .cursorrules',
+          btnDownloaded: '已下载 ✓',
+          btnReset: '重置示例',
+          chars: n => `${n.toLocaleString()} 字符`,
+          extra1Title: '内置 Cursor 设计规范文件',
+          extra1Body: '将仓库中的 <span class="code-inline">.cursorrules</span> 或 <span class="code-inline">.cursor/rules/vibui-design-system.mdc</span> 放入项目，即可自动约束设计令牌、标题字重字距、反模板规则与 360px 适配自检。',
+          extra2Title: '内置标准 Agent Skill',
+          extra2Body: '在 Claude Code、Cursor 或支持 Agent Skills 的宿主中安装 <span class="code-inline">skills/vibui-web-design/SKILL.md</span>，复用完整的网页视觉指导与质检流程。',
+          footerPrivacy: '100% 本地离线运行，你的所有输入仅保留在本机浏览器中。',
+          footerVibui: '由 VibUI 提供 — 5,100+ 精选网页设计提示词。一次性买断（$9.99 / 90 天 · $19.99 / 365 天 · $39.99 终身 · 无自动续费）。',
+          footerFree: '查看免费示例',
+          footerLibrary: '探索 5,100+ 提示词库',
+          catLabel: { pages: '整页', sections: '区块', visuals: '视觉' },
+          announcedCopy: '提示词已复制到剪贴板。',
+          announcedDownload: '定制 .cursorrules 文件已开始下载。',
+          announcedReset: '已重置为默认示例。'
+        }
+      };
+
+      const state = {
+        lang: location.hash === '#zh' ? 'zh' : 'en',
+        category: 'all',
+        templateId: 'saas-landing',
+        toolId: 'cursor',
+        presetId: 'linear-dark',
+        accent: '#10B981',
+        product: '',
+        audience: '',
+        value: ''
+      };
+
+      const $ = id => document.getElementById(id);
+      const copyTimers = { copy: null, download: null };
+
+      function normalizeHex(raw, fallback) {
+        const cleaned = String(raw || '').trim();
+        const match = /^#?([0-9a-fA-F]{6})$/.exec(cleaned);
+        return match ? `#${match[1].toUpperCase()}` : fallback;
+      }
+
+      function contrastInkForHex(hex) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const toLin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        return lum > 0.36 ? '#05110C' : '#FFFFFF';
+      }
+
+      function applyAccent(hex) {
+        const valid = normalizeHex(hex, state.accent);
+        state.accent = valid;
+        document.documentElement.style.setProperty('--accent', valid);
+        document.documentElement.style.setProperty('--accent-ink', contrastInkForHex(valid));
+        $('input-color').value = valid;
+        $('picker-wrap').style.background = valid;
+        if (document.activeElement !== $('input-hex')) {
+          $('input-hex').value = valid;
+        }
+      }
+
+      function announce(msg) {
+        const region = $('live-status');
+        region.textContent = '';
+        requestAnimationFrame(() => {
+          region.textContent = msg;
+        });
+      }
+
+      function getValues() {
+        const d = DEFAULTS[state.lang];
+        return {
+          product: state.product.trim() || d.product,
+          audience: state.audience.trim() || d.audience,
+          value: state.value.trim() || d.value
+        };
+      }
+
+      function fillPlaceholders(str, vals) {
+        return str
+          .replaceAll('{product}', vals.product)
+          .replaceAll('{audience}', vals.audience)
+          .replaceAll('{value}', vals.value);
+      }
+
+      function buildPrompt() {
+        const tpl = TEMPLATES.find(item => item.id === state.templateId) || TEMPLATES[0];
+        const tool = TOOLS.find(item => item.id === state.toolId) || TOOLS[0];
+        const preset = PRESETS.find(item => item.id === state.presetId) || PRESETS[0];
+        const vals = getValues();
+        const isZh = state.lang === 'zh';
+        const copy = tpl[state.lang];
+
+        const goal = fillPlaceholders(copy.goal, vals);
+        const structure = copy.structure.map(line => fillPlaceholders(line, vals)).join('\n');
+        const interaction = fillPlaceholders(copy.interactions, vals);
+
+        if (!isZh) {
+          const lines = [
+            `# ${tpl.en.name} — ${vals.product} (${tool.label})`,
+            '',
+            '## Objective',
+            goal,
+            `Core value proposition: "${vals.value}"`,
+            '',
+            `## Visual Direction (${preset.name})`,
+            `- Canvas: ${preset.canvas} | Elevated surface: ${preset.surface} | Secondary surface: ${preset.surfaceAlt}`,
+            `- Primary text: ${preset.ink} | Muted text: ${preset.muted} | Border: ${preset.border}`,
+            `- Single accent color: ${state.accent} (use sparingly for primary CTA, active state, and focus rings only).`,
+            `- Typography: ${preset.fontGuidance}`,
+            '- Display headings: font-weight: 500, letter-spacing: -0.025em, line-height: 1.12. Use font-variant-numeric: tabular-nums on metrics and pricing.',
+            '',
+            '## Layout & Structure',
+            structure,
+            '',
+            '## Interactive Behavior',
+            `- ${interaction}`,
+            '- Every visible button, filter, tab, or toggle must perform a real client-side state change—no dead stubs.'
+          ];
+
+          if (tool.id === 'cursor') {
+            lines.push(
+              '',
+              '## Cursor Engineering & File-Scoped Rules',
+              '- Design Token Law: Define all colors, surfaces, borders, radii, and accent variables in `app/globals.css` (or root stylesheet) inside `:root` first. Never scatter ad-hoc hex values in components.',
+              '- File Scope: Compose the page in `app/page.tsx` and extract reusable interactive primitives into `components/ui/` with strict TypeScript props.',
+              '- Asymmetric Composition: Lead sections with left-aligned or split headers rather than monotonous centered headline + 3-equal-icon-card walls.',
+              '- Integrity Guardrails: No fake testimonials, no invented customer counts, no fabricated logo walls, no default purple-blue gradients.',
+              '',
+              '## Systematic Polish Pass (Verify Before Finishing)',
+              '1. Keyboard & Focus: Preserve visible `:focus-visible` outlines (2px offset) on every interactive control; use native `<button>`, `<a>`, `<label for>` and semantic landmarks.',
+              '2. Responsive Audit: Verify layout at `360px` mobile and `1280px` desktop with zero horizontal overflow and comfortable tap targets (>= 40px on touch).',
+              '3. Motion & Contrast: Wrap transitions/animations in `@media (prefers-reduced-motion: reduce)` and maintain >= 4.5:1 contrast for body copy and >= 3:1 for borders/controls.'
+            );
+          } else if (tool.id === 'v0' || tool.id === 'lovable' || tool.id === 'bolt') {
+            const builderHint =
+              tool.id === 'v0'
+                ? 'Output a clean, single-pass React + Tailwind component tree with CSS custom property tokens wired cleanly.'
+                : tool.id === 'lovable'
+                  ? 'Build modular React + Vite components with real client-side state and clean token definitions in index.css.'
+                  : 'Generate a complete runnable Vite + React + Tailwind project with zero placeholder TODOs or unimplemented handlers.';
+
+            lines.push(
+              '',
+              `## ${tool.label} Single-Pass Art Direction & Anti-Slop Rules`,
+              `- ${builderHint}`,
+              '- Typography Lock: Enforce `font-weight: 500`, `letter-spacing: -0.025em`, and `line-height: 1.12` on display headings; keep body copy crisp at 15–16px.',
+              '- Asymmetric Section Header Rule: Use left-aligned or split 2-column section headers—avoid repetitive centered hero + 3-column icon-card templates.',
+              '- Strict Anti-Slop Rules: No fake testimonials, no invented logo walls, no fabricated user metrics, no default purple-blue gradients, and no meaningless floating glow blobs.',
+              '- Responsive & Accessibility Check: Must render cleanly at 360px and 1280px with visible `:focus-visible` states and `prefers-reduced-motion: reduce` support.'
+            );
+          } else {
+            lines.push(
+              '',
+              '## Implementation & Quality Standards',
+              '- Define all palette, surface, and accent values as `:root` CSS custom properties; set `color-scheme` to match the theme.',
+              '- Use asymmetric section rhythm, `font-weight: 500` display headings (`letter-spacing: -0.025em`, `line-height: 1.12`), and semantic HTML landmarks (`<header>`, `<main>`, `<section>`, `<footer>`).',
+              '- Strict Anti-Slop Rules: No fake testimonials, no invented logo walls, no default purple-blue gradients.',
+              '- Verify at `360px` and `1280px` viewports, keep `:focus-visible` indicators clear, and honor `prefers-reduced-motion: reduce`.',
+              '- Return clean, runnable, self-contained code with zero broken placeholders.'
+            );
+          }
+
+          return lines.join('\n');
+        }
+
+        // Chinese prompt output
+        const lines = [
+          `# ${tpl.zh.name} — ${vals.product}（适配 ${tool.label}）`,
+          '',
+          '## 任务目标',
+          goal,
+          `核心价值主张：“${vals.value}”`,
+          '',
+          `## 视觉方向（${preset.name}）`,
+          `- 主画布：${preset.canvas} ｜ 抬升表面：${preset.surface} ｜ 次级表面：${preset.surfaceAlt}`,
+          `- 主文字：${preset.ink} ｜ 辅助文字：${preset.muted} ｜ 边框：${preset.border}`,
+          `- 单一强调色：${state.accent}（仅用于主操作按钮、激活态与键盘焦点，切忌大面积滥用）。`,
+          `- 字体策略：${preset.fontGuidanceZh}`,
+          '- 排版锁定：大标题使用 `font-weight: 500`、`letter-spacing: -0.025em`、`line-height: 1.12`；数据与价格启用 `font-variant-numeric: tabular-nums`。',
+          '',
+          '## 页面结构与信息架构',
+          structure,
+          '',
+          '## 交互与状态要求',
+          `- ${interaction}`,
+          '- 页面上所有可见按钮、筛选器、标签页与开关都必须触发真实的客户端状态更新，禁止空壳按钮。'
+        ];
+
+        if (tool.id === 'cursor') {
+          lines.push(
+            '',
+            '## Cursor 工程规范与文件作用域',
+            '- 设计令牌法则：先在 `app/globals.css`（或根样式文件）的 `:root` 中定义全部颜色、表面、边框、圆角与强调色变量，严禁在组件内零散硬编码色值。',
+            '- 文件作用域：页面编排放在 `app/page.tsx`，将可复用交互基础组件拆分至 `components/ui/` 并保持严格 TypeScript 类型。',
+            '- 非对称构图：优先采用左对齐或分栏式区块标题，避免千篇一律的居中标题 + 三列等宽图标卡片堆砌。',
+            '- 反模板化红线：不编造用户评价、不伪造客户 Logo 墙、不虚构用户数、禁用默认紫蓝渐变。',
+            '',
+            '## 收尾自检清单（交付前逐项核对）',
+            '1. 键盘与焦点：为所有交互控件保留清晰的 `:focus-visible` 外框（2px 偏移）；使用原生 `<button>`、`<a>`、`<label for>` 与语义化地标。',
+            '2. 响应式检查：分别在 `360px` 移动端与 `1280px` 桌面端检查，确保零横向溢出且触控目标 >= 40px。',
+            '3. 动态与对比度：遵循 `@media (prefers-reduced-motion: reduce)`，正文对比度 >= 4.5:1，边框与控件 >= 3:1。'
+          );
+        } else if (tool.id === 'v0' || tool.id === 'lovable' || tool.id === 'bolt') {
+          const builderHintZh =
+            tool.id === 'v0'
+              ? '按单轮成稿标准输出干净的 React + Tailwind 组件树，并将设计变量统一映射到 CSS custom properties。'
+              : tool.id === 'lovable'
+                ? '按 Lovable 的 React + Vite 模块化结构拆分组件，在 index.css 固化令牌并保证前端交互完整可用。'
+                : '生成完整可直接运行的 Vite + React + Tailwind 工程，禁止留下 TODO 占位或未实现事件处理。';
+
+          lines.push(
+            '',
+            `## ${tool.label} 单轮艺术指导与反模板护栏`,
+            `- ${builderHintZh}`,
+            '- 排版约束：大标题严格使用 `font-weight: 500`、`letter-spacing: -0.025em`、`line-height: 1.12`，正文清晰克制（15–16px）。',
+            '- 非对称区块标题法则：采用左对齐或双栏分置的区块头部，摒弃呆板的居中标题 + 三列图标卡片套路。',
+            '- 严格反 AI 模板味：不编造虚假好评、不伪造客户 Logo 墙、不捏造统计数字、不使用默认紫蓝渐变或廉价悬浮光球。',
+            '- 响应式与无障碍自检：确保 360px 与 1280px 布局严谨，保留 `:focus-visible` 焦点环并兼容 `prefers-reduced-motion: reduce`。'
+          );
+        } else {
+          lines.push(
+            '',
+            '## 实现与质量标准',
+            '- 所有画布、表面、边框与强调色通过 `:root` CSS 变量集中管理，并声明匹配的 `color-scheme`。',
+            '- 坚持非对称构图节奏、大标题 `font-weight: 500` / `letter-spacing: -0.025em` / `line-height: 1.12`，使用语义化 HTML 地标（`<header>`、`<main>`、`<section>`、`<footer>`）。',
+            '- 严格反模板味：不编造评价、不伪造 Logo 墙、禁用默认紫蓝渐变。',
+            '- 检查 `360px` 与 `1280px` 视口零溢出，保留清晰 `:focus-visible` 焦点提示并遵循 `prefers-reduced-motion: reduce`。',
+            '- 输出完整、可直接运行的代码，无死链或未实现占位。'
+          );
+        }
+
+        return lines.join('\n');
+      }
+
+      function buildCursorRules() {
+        const preset = PRESETS.find(item => item.id === state.presetId) || PRESETS[0];
+        const vals = getValues();
+
+        return [
+          `# .cursorrules — ${vals.product} Design System Rules`,
+          `# Generated by VibUI Web Prompt Builder (https://violetlmy.github.io/web-prompt-builder/)`,
+          `# Preset: ${preset.name} | Accent: ${state.accent}`,
+          '',
+          '## 1. Design Tokens Are Law',
+          '- Define all palette, surface, border, and accent colors as CSS custom properties in `app/globals.css` (or root stylesheet) inside `:root`.',
+          '- Never scatter ad-hoc hex colors across components; always reference semantic tokens.',
+          `- Active tokens for ${preset.name}:`,
+          `  --canvas: ${preset.canvas};`,
+          `  --surface: ${preset.surface};`,
+          `  --surface-alt: ${preset.surfaceAlt};`,
+          `  --ink: ${preset.ink};`,
+          `  --ink-muted: ${preset.muted};`,
+          `  --border: ${preset.border};`,
+          `  --accent: ${state.accent};`,
+          `- Set \`color-scheme: ${preset.mode};\` on \`:root\` so native form controls and scrollbars match.`,
+          '',
+          '## 2. Typography & Scale Discipline',
+          '- Display headings: `font-weight: 500`, `letter-spacing: -0.025em` to `-0.035em`, `line-height: 1.08` to `1.14`.',
+          '- Keep body copy readable at 15–16px (`line-height: 1.55`) and constrain prose lines to `55ch–68ch`.',
+          '- Apply `font-variant-numeric: tabular-nums` to all KPIs, pricing figures, timestamps, and tables.',
+          `- Typography stack: ${preset.fontGuidance}`,
+          '',
+          '## 3. Composition & Real Product Framing',
+          '- Prefer asymmetric or split section headers over repetitive centered-headline + 3-equal-icon-card grids.',
+          '- Show a real interactive product frame, live data preview, or concrete code/UI artifact—never empty grey placeholder boxes.',
+          '- Use the single accent color strictly for primary actions, active selections, and focus rings.',
+          '',
+          '## 4. Strict Anti-Slop Rules',
+          '- NEVER invent fake testimonials, fabricated customer counts, or fake client logo walls.',
+          '- NEVER default to generic purple-blue hero gradients or decorative floating glow blobs.',
+          '- NEVER leave dead buttons or unimplemented filters; every rendered control must work or be omitted.',
+          '',
+          '## 5. Mandatory Polish Pass Before Finishing',
+          '- Viewport check: verify `360px` mobile and `1280px` desktop layouts with zero horizontal overflow.',
+          '- Accessibility: use semantic landmarks (`<header>`, `<main>`, `<nav>`, `<footer>`), native `<button>`/`<label for>`, and visible `:focus-visible` outlines (`outline: 2px solid var(--accent); outline-offset: 2px`).',
+          '- Contrast: maintain >= 4.5:1 for normal text and >= 3:1 for large text, icons, and input borders.',
+          '- Motion: honor `@media (prefers-reduced-motion: reduce)` by neutralizing non-essential transitions and animations.',
+          '',
+          '# More curated UI patterns: https://vibui.dev/free?utm_source=github&utm_medium=web_prompt_builder&utm_campaign=cursorrules_download'
+        ].join('\n');
+      }
+
+      function renderCategories() {
+        const bar = $('category-bar');
+        bar.replaceChildren();
+        for (const cat of CATEGORIES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-btn';
+          btn.dataset.cat = cat.id;
+          btn.setAttribute('aria-pressed', String(state.category === cat.id));
+          btn.textContent = cat[state.lang];
+          btn.addEventListener('click', () => {
+            state.category = cat.id;
+            renderCategories();
+            syncTemplateVisibility();
+          });
+          bar.appendChild(btn);
+        }
+      }
+
+      function renderTemplates() {
+        const grid = $('template-grid');
+        grid.replaceChildren();
+        const ui = UI_COPY[state.lang];
+        for (const tpl of TEMPLATES) {
+          const label = document.createElement('label');
+          label.className = 'template-option';
+          label.dataset.cat = tpl.cat;
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'template';
+          input.value = tpl.id;
+          input.className = 'visually-hidden';
+          input.checked = state.templateId === tpl.id;
+          input.addEventListener('change', () => {
+            state.templateId = tpl.id;
+            updateOutput();
+          });
+
+          const top = document.createElement('span');
+          top.className = 'tpl-top';
+
+          const name = document.createElement('span');
+          name.className = 'tpl-name';
+          name.textContent = tpl[state.lang].name;
+
+          const catBadge = document.createElement('span');
+          catBadge.className = 'tpl-cat';
+          catBadge.textContent = ui.catLabel[tpl.cat];
+
+          top.append(name, catBadge);
+
+          const desc = document.createElement('span');
+          desc.className = 'tpl-desc';
+          desc.textContent = tpl[state.lang].short;
+
+          label.append(input, top, desc);
+          grid.appendChild(label);
+        }
+        syncTemplateVisibility();
+      }
+
+      function syncTemplateVisibility() {
+        const cards = $('template-grid').querySelectorAll('.template-option');
+        for (const card of cards) {
+          card.hidden = state.category !== 'all' && card.dataset.cat !== state.category;
+        }
+      }
+
+      function renderTools() {
+        const grid = $('tool-grid');
+        grid.replaceChildren();
+        for (const tool of TOOLS) {
+          const label = document.createElement('label');
+          label.className = 'tool-pill';
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'ai-tool';
+          input.value = tool.id;
+          input.className = 'visually-hidden';
+          input.checked = state.toolId === tool.id;
+          input.addEventListener('change', () => {
+            state.toolId = tool.id;
+            updateToolNote();
+            updateOutput();
+          });
+
+          const text = document.createElement('span');
+          text.textContent = tool.label;
+
+          label.append(input, text);
+          grid.appendChild(label);
+        }
+        updateToolNote();
+      }
+
+      function updateToolNote() {
+        const tool = TOOLS.find(t => t.id === state.toolId) || TOOLS[0];
+        $('tool-note').textContent = state.lang === 'zh' ? tool.noteZh : tool.noteEn;
+
+        const bar = $('guardrails-bar');
+        bar.replaceChildren();
+        const tags = state.lang === 'zh' ? tool.tagsZh : tool.tagsEn;
+        for (const tag of tags) {
+          const span = document.createElement('span');
+          span.className = 'guard-tag';
+          span.textContent = tag;
+          bar.appendChild(span);
+        }
+      }
+
+      function renderPresets() {
+        const grid = $('preset-grid');
+        grid.replaceChildren();
+        for (const preset of PRESETS) {
+          const label = document.createElement('label');
+          label.className = 'preset-option';
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'style-preset';
+          input.value = preset.id;
+          input.className = 'visually-hidden';
+          input.checked = state.presetId === preset.id;
+          input.addEventListener('change', () => {
+            state.presetId = preset.id;
+            applyAccent(preset.defaultAccent);
+            $('input-hex').value = preset.defaultAccent;
+            updateOutput();
+          });
+
+          const head = document.createElement('span');
+          head.className = 'preset-head';
+
+          const name = document.createElement('span');
+          name.className = 'preset-name';
+          name.textContent = preset.name;
+
+          const palette = document.createElement('span');
+          palette.className = 'mini-palette';
+          palette.setAttribute('aria-hidden', 'true');
+          for (const color of [preset.canvas, preset.surface.startsWith('rgba') ? '#262C3B' : preset.surface, preset.defaultAccent]) {
+            const dot = document.createElement('span');
+            dot.style.background = color;
+            palette.appendChild(dot);
+          }
+
+          head.append(name, palette);
+
+          const desc = document.createElement('span');
+          desc.className = 'preset-desc';
+          desc.textContent = state.lang === 'zh' ? preset.descZh : preset.descEn;
+
+          label.append(input, head, desc);
+          grid.appendChild(label);
+        }
+      }
+
+      function renderSwatches() {
+        const list = $('swatch-list');
+        list.replaceChildren();
+        for (const hex of SWATCHES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.setAttribute('aria-label', `Set accent color to ${hex}`);
+          const dot = document.createElement('span');
+          dot.className = 'swatch-dot';
+          dot.style.background = hex;
+          btn.appendChild(dot);
+          btn.addEventListener('click', () => {
+            applyAccent(hex);
+            $('input-hex').value = hex;
+            updateOutput();
+          });
+          list.appendChild(btn);
+        }
+      }
+
+      function updateOutput() {
+        const promptText = buildPrompt();
+        const ui = UI_COPY[state.lang];
+        const tool = TOOLS.find(t => t.id === state.toolId) || TOOLS[0];
+        const preset = PRESETS.find(p => p.id === state.presetId) || PRESETS[0];
+
+        $('prompt-output').value = promptText;
+        $('meta-tool').textContent = tool.label;
+        $('meta-preset').textContent = preset.name;
+        $('meta-count').textContent = ui.chars(promptText.length);
+      }
+
+      function renderChrome() {
+        const ui = UI_COPY[state.lang];
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        document.title = ui.title;
+
+        const textMap = {
+          'skip-link': ui.skip,
+          'brand-tag': ui.brandTag,
+          'nav-free': ui.navFree,
+          'nav-github': ui.navGithub,
+          'lang-toggle': ui.langBtn,
+          'eyebrow-text': ui.eyebrow,
+          'hero-title': ui.heroTitle,
+          'hero-sub': ui.heroSub,
+          'stat-templates': ui.statTemplates,
+          'stat-tools': ui.statTools,
+          'stat-presets': ui.statPresets,
+          'step1-label': ui.step1Label,
+          'step1-hint': ui.step1Hint,
+          'step2-label': ui.step2Label,
+          'step2-hint': ui.step2Hint,
+          'step3-label': ui.step3Label,
+          'step3-hint': ui.step3Hint,
+          'step4-label': ui.step4Label,
+          'step4-hint': ui.step4Hint,
+          'lbl-product': ui.lblProduct,
+          'lbl-audience': ui.lblAudience,
+          'lbl-value': ui.lblValue,
+          'lbl-accent': ui.lblAccent,
+          'preview-heading': ui.previewHeading,
+          'btn-copy': ui.btnCopy,
+          'btn-download': ui.btnDownload,
+          'btn-reset': ui.btnReset,
+          'extra1-title': ui.extra1Title,
+          'extra2-title': ui.extra2Title,
+          'footer-privacy': ui.footerPrivacy,
+          'footer-vibui': ui.footerVibui,
+          'footer-free': ui.footerFree,
+          'footer-library': ui.footerLibrary
+        };
+
+        for (const [id, value] of Object.entries(textMap)) {
+          $(id).textContent = value;
+        }
+
+        $('extra1-body').innerHTML = ui.extra1Body;
+        $('extra2-body').innerHTML = ui.extra2Body;
+
+        const d = DEFAULTS[state.lang];
+        $('input-product').placeholder = d.product;
+        $('input-audience').placeholder = d.audience;
+        $('input-value').placeholder = d.value;
+
+        renderCategories();
+        renderTemplates();
+        renderTools();
+        renderPresets();
+        updateOutput();
+      }
+
+      function bindEvents() {
+        $('lang-toggle').addEventListener('click', () => {
+          const prevDefaults = DEFAULTS[state.lang];
+          const wasDefaultProduct = state.product === prevDefaults.product;
+          const wasDefaultAudience = state.audience === prevDefaults.audience;
+          const wasDefaultValue = state.value === prevDefaults.value;
+
+          state.lang = state.lang === 'en' ? 'zh' : 'en';
+          const nextDefaults = DEFAULTS[state.lang];
+
+          if (wasDefaultProduct) {
+            state.product = nextDefaults.product;
+            $('input-product').value = state.product;
+          }
+          if (wasDefaultAudience) {
+            state.audience = nextDefaults.audience;
+            $('input-audience').value = state.audience;
+          }
+          if (wasDefaultValue) {
+            state.value = nextDefaults.value;
+            $('input-value').value = state.value;
+          }
+
+          if (history.replaceState) {
+            history.replaceState(null, '', state.lang === 'zh' ? '#zh' : '#en');
+          }
+          renderChrome();
+        });
+
+        $('input-product').addEventListener('input', e => {
+          state.product = e.target.value;
+          updateOutput();
+        });
+
+        $('input-audience').addEventListener('input', e => {
+          state.audience = e.target.value;
+          updateOutput();
+        });
+
+        $('input-value').addEventListener('input', e => {
+          state.value = e.target.value;
+          updateOutput();
+        });
+
+        $('input-color').addEventListener('input', e => {
+          applyAccent(e.target.value);
+          $('input-hex').value = state.accent;
+          updateOutput();
+        });
+
+        $('input-hex').addEventListener('input', e => {
+          const candidate = e.target.value.trim();
+          const valid = normalizeHex(candidate, null);
+          if (valid) {
+            applyAccent(valid);
+            updateOutput();
+          }
+        });
+
+        $('input-hex').addEventListener('blur', () => {
+          $('input-hex').value = state.accent;
+        });
+
+        $('btn-copy').addEventListener('click', async () => {
+          const ui = UI_COPY[state.lang];
+          const text = $('prompt-output').value;
+          clearTimeout(copyTimers.copy);
+          try {
+            await navigator.clipboard.writeText(text);
+            $('btn-copy').textContent = ui.btnCopied;
+            announce(ui.announcedCopy);
+          } catch {
+            $('prompt-output').focus();
+            $('prompt-output').select();
+            $('btn-copy').textContent = ui.btnCopyFallback;
+          }
+          copyTimers.copy = setTimeout(() => {
+            $('btn-copy').textContent = UI_COPY[state.lang].btnCopy;
+          }, 1800);
+        });
+
+        $('btn-download').addEventListener('click', () => {
+          const ui = UI_COPY[state.lang];
+          const content = buildCursorRules();
+          const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = '.cursorrules';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          clearTimeout(copyTimers.download);
+          $('btn-download').textContent = ui.btnDownloaded;
+          announce(ui.announcedDownload);
+          copyTimers.download = setTimeout(() => {
+            $('btn-download').textContent = UI_COPY[state.lang].btnDownload;
+          }, 1800);
+        });
+
+        $('btn-reset').addEventListener('click', () => {
+          const d = DEFAULTS[state.lang];
+          state.category = 'all';
+          state.templateId = 'saas-landing';
+          state.toolId = 'cursor';
+          state.presetId = 'linear-dark';
+          state.product = d.product;
+          state.audience = d.audience;
+          state.value = d.value;
+
+          $('input-product').value = state.product;
+          $('input-audience').value = state.audience;
+          $('input-value').value = state.value;
+          applyAccent('#10B981');
+          $('input-hex').value = '#10B981';
+
+          renderChrome();
+          announce(UI_COPY[state.lang].announcedReset);
+        });
+      }
+
+      // Initialize
+      const initialDefaults = DEFAULTS[state.lang];
+      state.product = initialDefaults.product;
+      state.audience = initialDefaults.audience;
+      state.value = initialDefaults.value;
+
+      $('input-product').value = state.product;
+      $('input-audience').value = state.audience;
+      $('input-value').value = state.value;
+
+      renderSwatches();
+      applyAccent(state.accent);
+      bindEvents();
+      renderChrome();
+    })();
+  </script>
+</body>
+</html>
