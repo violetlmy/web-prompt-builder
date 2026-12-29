@@ -79,7 +79,11 @@ curl -fsSL https://raw.githubusercontent.com/violetlmy/web-prompt-builder/main/s
 
 ## Project Background / 项目来源
 
-This open-source repository is maintained by **[VibUI](https://vibui.dev)** — an open-source project sharing web design prompt tooling and engineering rules for AI coding tools.
+This public, open-source repository contains the **VibUI Web Prompt Builder**: a zero-dependency, client-side tool for turning a product idea and audience into an art-directed brief for AI coding assistants, with optional Cursor design rules and an Agent Skill.
+
+**Official VibUI website:** [vibui.dev](https://vibui.dev)
+
+This GitHub repository is a separate project page; it is not the official VibUI website.
 
 - Everything in this GitHub repository (the 10-template offline builder, `.cursorrules`, `.mdc` rule, and `SKILL.md`) is MIT-licensed, free, and 100% open source with zero account, server, or API key required.
 
