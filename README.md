@@ -77,6 +77,10 @@ curl -fsSL https://raw.githubusercontent.com/violetlmy/web-prompt-builder/main/s
 
 ---
 
+## English Guide
+
+Read the tutorial [How to Write Better AI Website Prompts for Landing Pages](https://violetlmy.github.io/web-prompt-builder/ai-website-prompt-guide.html) for a reusable landing-page prompt template, interaction-state guidance, and a responsive accessibility checklist.
+
 ## Project Background / 项目来源
 
 This public, open-source repository contains the **VibUI Web Prompt Builder**: a zero-dependency, client-side tool for turning a product idea and audience into an art-directed brief for AI coding assistants, with optional Cursor design rules and an Agent Skill.

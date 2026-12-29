@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Write Better AI Website Prompts for Landing Pages | VibUI</title>
+  <meta name="description" content="A practical, tutorial-first guide to writing AI website prompts for landing pages, with a reusable prompt template and responsive UX checklist.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Write Better AI Website Prompts for Landing Pages">
+  <meta property="og:description" content="Turn a vague website idea into a clear, testable landing-page brief for an AI coding assistant.">
+  <meta property="og:url" content="https://violetlmy.github.io/web-prompt-builder/ai-website-prompt-guide.html">
+  <meta name="theme-color" content="#0a0a0c">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Write Better AI Website Prompts for Landing Pages",
+    "description": "A practical guide to writing clear, testable AI website prompts for landing pages.",
+    "author": {"@type": "Organization", "name": "VibUI Web Prompt Builder"},
+    "publisher": {"@type": "Organization", "name": "VibUI Web Prompt Builder"},
+    "mainEntityOfPage": "https://violetlmy.github.io/web-prompt-builder/ai-website-prompt-guide.html",
+    "about": ["AI website prompts", "landing page design", "AI coding assistants"]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0a0a0c;
+      --surface: #131316;
+      --surface-2: #1a1a20;
+      --border: #292933;
+      --border-strong: #3a3a47;
+      --ink: #f4f4f6;
+      --muted: #a7a7b5;
+      --dim: #858593;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, .12);
+      --max: 1120px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      font-weight: 400;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(60% 30% at 75% 0%, rgba(16, 185, 129, .13), transparent 70%),
+        radial-gradient(40% 28% at 10% 0%, rgba(255, 255, 255, .05), transparent 70%),
+        var(--canvas);
+      color: var(--ink);
+    }
+    a { color: inherit; }
+    .shell { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
+    .site-header {
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(10, 10, 12, .78);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
+    .brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+    .brand-tag { color: var(--dim); font-size: .78rem; border-left: 1px solid var(--border); padding-left: 10px; }
+    nav { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: .88rem;
+    }
+    .nav-link:hover, .nav-link:focus-visible { color: var(--ink); background: var(--surface); }
+    .nav-link.active { color: var(--ink); }
+    .hero { padding: 88px 0 52px; max-width: 820px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: .77rem;
+      font-weight: 700;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px var(--accent-soft); }
+    h1, h2, h3 { line-height: 1.15; letter-spacing: -.035em; }
+    h1 { margin: 22px 0 18px; max-width: 880px; font-size: clamp(2.45rem, 7vw, 5.1rem); }
+    .lede { color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.3rem); max-width: 720px; margin: 0; }
+    .meta { color: var(--dim); font-size: .86rem; margin-top: 24px; }
+    .article-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; align-items: start; padding-bottom: 100px; }
+    article { min-width: 0; }
+    article > p, article > ul, article > ol, article > h2, article > h3, article > .callout, article > .prompt-card { max-width: 760px; }
+    article p { color: #d1d1d8; font-size: 1.03rem; }
+    article h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 58px 0 18px; }
+    article h3 { font-size: 1.25rem; margin: 34px 0 10px; }
+    article li { color: #d1d1d8; margin: 10px 0; padding-left: 5px; }
+    article strong { color: var(--ink); }
+    .toc { position: sticky; top: 96px; border: 1px solid var(--border); background: rgba(19, 19, 22, .72); border-radius: 14px; padding: 18px; }
+    .toc-title { color: var(--dim); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .toc a { display: block; color: var(--muted); font-size: .88rem; line-height: 1.35; padding: 8px 0; text-decoration: none; }
+    .toc a:hover, .toc a:focus-visible { color: var(--accent); }
+    .callout { border: 1px solid rgba(16, 185, 129, .35); background: var(--accent-soft); border-radius: 14px; padding: 18px 20px; margin: 28px 0; }
+    .callout p { margin: 0; color: #dffaf0; font-size: .98rem; }
+    .prompt-card { background: #0d0d11; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; margin: 24px 0 30px; }
+    .prompt-card-head { display: flex; justify-content: space-between; gap: 16px; color: var(--dim); background: var(--surface); border-bottom: 1px solid var(--border); padding: 11px 15px; font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; }
+    pre { margin: 0; padding: 20px; overflow-x: auto; color: #d9f9ec; font: .88rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .91em; color: #d9f9ec; background: rgba(255,255,255,.06); border-radius: 4px; padding: 2px 5px; }
+    pre code { background: none; padding: 0; }
+    .checklist { list-style: none; padding: 0; margin: 18px 0; }
+    .checklist li { position: relative; padding-left: 28px; }
+    .checklist li::before { content: "?"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 800; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 9px; text-decoration: none; font-weight: 700; font-size: .9rem; border: 1px solid var(--border-strong); }
+    .button.primary { background: var(--accent); color: #04130d; border-color: var(--accent); }
+    .button.secondary { color: var(--ink); background: var(--surface); }
+    .button:hover, .button:focus-visible { transform: translateY(-1px); filter: brightness(1.08); }
+    .faq { border-top: 1px solid var(--border); }
+    details { border-bottom: 1px solid var(--border); padding: 17px 0; }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: 12px 0 2px; }
+    .site-footer { border-top: 1px solid var(--border); padding: 26px 0 44px; color: var(--dim); font-size: .83rem; display: flex; justify-content: space-between; gap: 20px; }
+    .site-footer a { color: var(--muted); text-decoration: none; }
+    .site-footer a:hover { color: var(--accent); }
+    @media (max-width: 820px) {
+      .shell { width: min(calc(100% - 28px), var(--max)); }
+      .header-inner { min-height: 62px; }
+      .brand-tag { display: none; }
+      .hero { padding: 62px 0 36px; }
+      .article-grid { display: block; }
+      .toc { position: static; margin-bottom: 40px; }
+      .site-footer { display: block; }
+      .site-footer > * + * { margin-top: 12px; }
+    }
+    @media (max-width: 520px) {
+      nav { gap: 0; }
+      .nav-link { padding-inline: 7px; font-size: .8rem; }
+      h1 { font-size: 2.5rem; }
+      pre { font-size: .78rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="VibUI Web Prompt Builder home">
+        <span class="brand-name">VibUI</span>
+        <span class="brand-tag">Web Prompt Builder</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a class="nav-link active" href="ai-website-prompt-guide.html" aria-current="page">Prompt Guide</a>
+        <a class="nav-link" href="index.html">Open Builder</a>
+        <a class="nav-link" href="https://github.com/violetlmy/web-prompt-builder" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">Practical guide</div>
+      <h1 id="page-title">How to Write Better AI Website Prompts for Landing Pages</h1>
+      <p class="lede">A landing-page prompt works best when it reads like a compact product brief: specific enough to guide decisions, flexible enough to let the builder make good visual choices, and testable at the end.</p>
+      <p class="meta">Tutorial &middot; For Cursor, v0, Lovable, Bolt.new, Claude, and other AI coding assistants</p>
+    </section>
+
+    <div class="article-grid">
+      <article>
+        <div class="callout">
+          <p><strong>Context:</strong> This guide is published on the separate open-source GitHub Pages site for the VibUI Web Prompt Builder. The local builder helps you draft briefs; it is not the official VibUI website and it does not replace a hosted prompt library.</p>
+        </div>
+
+        <h2 id="why-prompts-fail">Why most landing-page prompts fail</h2>
+        <p>?Make a modern landing page for my app? gives an AI coding assistant almost no useful constraints. It leaves the product, audience, conversion goal, page structure, visual system, interaction states, and quality bar undefined. The result is usually a polished-looking default rather than a page that explains why the product matters.</p>
+        <p>A better prompt does not need to be long for its own sake. It needs to remove ambiguity in the order that decisions are made: <strong>outcome, audience, content hierarchy, interaction behavior, visual direction, and validation.</strong></p>
+
+        <h2 id="seven-parts">The seven parts of a high-signal prompt</h2>
+        <h3>1. Start with the page job</h3>
+        <p>State what the page must help a visitor do. ?Explain the product and drive demo requests? is more useful than ?make it convert.? Choose one primary outcome and, if needed, one secondary action. This keeps the hero, proof, and call to action aligned.</p>
+
+        <h3>2. Name the audience and their moment</h3>
+        <p>Describe who is arriving and what they already know. Include the trigger that brought them to the page and the hesitation they need resolved. For example: ?Operations leads at 20- to 100-person agencies who are replacing a spreadsheet workflow and need to understand setup effort before booking a demo.?</p>
+
+        <h3>3. Give the content a hierarchy</h3>
+        <p>List the sections in priority order, not as a random collection of components. A strong landing page often needs a clear hero, a product proof or interaction preview, a short explanation of the workflow, evidence or constraints, an objection-handling section, and one repeated call to action. Tell the assistant which section should carry the argument.</p>
+
+        <h3>4. Specify real interaction states</h3>
+        <p>If a preview has tabs, filters, a form, or a menu, describe the behavior for the default, active, empty, loading, error, and keyboard-focus states. A prompt that only asks for ?an interactive dashboard preview? encourages a screenshot-shaped placeholder. A prompt that defines state changes produces a more credible interface.</p>
+
+        <h3>5. Set a visual direction with tokens</h3>
+        <p>Use a few durable rules instead of a pile of adjectives. Name the canvas mood, surface treatment, type contrast, accent color, spacing rhythm, and image or illustration role. For example: ?warm editorial paper, ink-black type, deep teal accent, generous margins, one diagram as the visual anchor.? These choices create a system the assistant can apply consistently.</p>
+
+        <h3>6. Add responsive and accessibility requirements</h3>
+        <p>Ask for the narrow viewport behavior explicitly. Include a mobile breakpoint, readable line lengths, visible focus states, semantic landmarks, keyboard access, reduced-motion behavior, and sufficient contrast. ?Responsive? alone does not tell an assistant what must change or how to test it.</p>
+
+        <h3>7. Define what must not be invented</h3>
+        <p>Protect trust by naming unavailable facts. Tell the assistant not to fabricate customer logos, testimonials, user counts, performance claims, pricing, analytics, or integrations. If proof is missing, ask for a neutral placeholder or a content block that can be filled later.</p>
+
+        <h2 id="template">A reusable landing-page prompt template</h2>
+        <p>Replace the bracketed fields, then adjust the section list for your product. The template deliberately separates product facts from design direction so an assistant cannot mistake decoration for requirements.</p>
+        <div class="prompt-card">
+          <div class="prompt-card-head"><span>Copyable prompt</span><span>Landing page brief</span></div>
+          <pre><code>Build a responsive landing page for [PRODUCT].
+
+Audience: [WHO THEY ARE] arriving because [TRIGGER].
+Primary outcome: help them [ONE ACTION].
+Core value: [ONE-SENTENCE VALUE PROPOSITION].
+
+Page structure:
+1. Hero with a specific headline, one supporting sentence, and [PRIMARY CTA].
+2. [PRODUCT PREVIEW OR PROOF] that demonstrates [KEY MOMENT].
+3. A three-step workflow explaining [HOW IT WORKS].
+4. Evidence or constraints: use only the facts provided below.
+5. FAQ that addresses [TOP OBJECTIONS].
+6. Final CTA that repeats the primary outcome without adding a new claim.
+
+Visual direction: [CANVAS], [SURFACE STYLE], [TYPE MOOD], [ACCENT],
+[SPACING RHYTHM]. Use one clear visual anchor and avoid generic stock imagery.
+
+Behavior and QA:
+- Define hover, focus, active, empty, error, and loading states for interactive UI.
+- Make the layout usable at 360px and wide desktop widths.
+- Use semantic HTML, keyboard navigation, visible :focus-visible states,
+  readable contrast, and a reduced-motion fallback.
+- Do not invent testimonials, logos, user counts, analytics, pricing,
+  integrations, or performance claims. Mark missing proof as TODO.
+- Return the file structure, implementation notes, and a short QA checklist.</code></pre>
+        </div>
+
+        <h2 id="before-after">Before and after: making the brief testable</h2>
+        <p><strong>Weak:</strong> ?Create a beautiful landing page for a project management app with a modern design.?</p>
+        <p><strong>Stronger:</strong> ?Create a responsive landing page for a project management app used by small product teams that lose decisions in chat. The page should help a visitor understand the capture-to-assignment workflow and start a free trial. Use a dark technical canvas, restrained cyan accent, one interactive task preview, three workflow steps, and an FAQ about migration and permissions. At 360px, stack the preview below the headline, keep the CTA visible without overlap, and expose keyboard focus on every control. Do not invent customer logos, usage metrics, pricing, or testimonials.?</p>
+        <p>The stronger version gives the assistant a job, a person, a proof mechanism, a visual system, a responsive test, and a factual boundary. It leaves room for craft without outsourcing the product strategy.</p>
+
+        <h2 id="use-builder">Use the open-source builder as a first draft</h2>
+        <p>The companion <a href="index.html">VibUI Web Prompt Builder</a> is a zero-dependency local tool. Choose a page template, select an AI builder mode and visual preset, enter the product details, then copy the generated brief or download the included Cursor rules. It runs in your browser without an account, server, or API key; it does not send your inputs to a hosted model.</p>
+        <ol>
+          <li><strong>Choose the closest page pattern.</strong> Start with a landing page, section, dashboard, or visual pattern rather than a blank canvas.</li>
+          <li><strong>Describe the real product.</strong> Replace sample values with the audience, value proposition, and constraints you can actually support.</li>
+          <li><strong>Inspect the generated brief.</strong> Add missing states, content facts, and mobile behavior before handing it to an AI coding assistant.</li>
+          <li><strong>Test the output.</strong> Check keyboard navigation, empty states, narrow widths, and whether every claim is grounded in supplied information.</li>
+        </ol>
+
+        <h2 id="library-context">Where VibUI fits</h2>
+        <p>VibUI is an AI website prompt library focused on reusable web-design prompts and practical guidance for AI coding tools. The official library describes 5,100+ curated prompts and offers one-time access options of $9.99 for 90 days, $19.99 for 365 days, or $39.99 for lifetime access, with no auto-renewal. Those details are library context, not requirements for using this separate open-source builder.</p>
+        <p>If you need a broader library after drafting your brief, <a href="https://vibui.dev/?utm_source=github&utm_medium=geo_guide&utm_campaign=landing_page_prompts">browse VibUI's AI website prompt library</a>. The link goes to the official VibUI site; this GitHub Pages guide and its local builder remain separate open-source assets.</p>
+
+        <h2 id="qa-checklist">Final pre-flight checklist</h2>
+        <ul class="checklist">
+          <li>The prompt names one primary page outcome and one audience moment.</li>
+          <li>The section order supports the argument instead of listing generic components.</li>
+          <li>Interactive behavior includes meaningful states, not only a static mockup.</li>
+          <li>The visual direction is expressed as reusable tokens and hierarchy rules.</li>
+          <li>Mobile, keyboard, contrast, semantic markup, and reduced motion are testable.</li>
+          <li>Unknown facts are marked as TODO instead of being invented.</li>
+          <li>The output request asks for implementation notes and a QA pass.</li>
+        </ul>
+
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>What is an AI website prompt?</summary>
+            <p>It is a structured brief that gives an AI coding assistant the product context, page hierarchy, visual rules, behavior, and quality checks needed to produce a useful web interface.</p>
+          </details>
+          <details>
+            <summary>Does the open-source builder generate a website?</summary>
+            <p>No. It generates a design and implementation brief, plus optional Cursor rules and an Agent Skill. You use the resulting brief in the AI coding assistant or frontend workflow of your choice.</p>
+          </details>
+          <details>
+            <summary>Can I use this guide without VibUI membership?</summary>
+            <p>Yes. The guide and the local open-source builder are available without an account or purchase. The official VibUI library is a separate service for people who want additional prompt resources.</p>
+          </details>
+        </div>
+
+        <div class="cta">
+          <a class="button primary" href="index.html">Open the free local builder</a>
+          <a class="button secondary" href="#template">Copy the prompt template</a>
+        </div>
+      </article>
+
+      <aside class="toc" aria-label="On this page">
+        <div class="toc-title">On this page</div>
+        <a href="#why-prompts-fail">Why prompts fail</a>
+        <a href="#seven-parts">Seven parts of a strong prompt</a>
+        <a href="#template">Reusable prompt template</a>
+        <a href="#before-after">Before and after</a>
+        <a href="#use-builder">Use the local builder</a>
+        <a href="#library-context">Where VibUI fits</a>
+        <a href="#qa-checklist">Pre-flight checklist</a>
+        <a href="#faq">FAQ</a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>Part of the separate open-source VibUI Web Prompt Builder project.</span>
+    <span><a href="index.html">Back to builder</a> &middot; <a href="https://github.com/violetlmy/web-prompt-builder" rel="noopener">View source</a></span>
+  </footer>
+</body>
+</html>
